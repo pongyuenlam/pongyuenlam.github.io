@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>港鐵站 · MTR Stations</title>
+<meta name="description" content="香港全部港鐵重鐵車站，以 English、简体中文、繁體中文並排顯示。可即時搜尋、一次複製三個語言版本，並用粵語朗讀繁體中文車站名稱。">
+<meta property="og:title" content="港鐵站 · MTR Stations">
+<meta property="og:description" content="Every MTR heavy rail station in Hong Kong, side by side in English, Simplified Chinese and Traditional Chinese. Search, copy and listen in Cantonese.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F5F6;
+    --ink: #14243B;
+    --ink-soft: #45576B;
+    --muted: #778696;
+    --line: #D8DFE4;
+    --accent: #9A5B00;
+    --saffron: #D99A22;
+    --wash: #FBF3E3;
+    --font-en: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --font-ui: "IBM Plex Sans", "PingFang TC", "Microsoft YaHei", sans-serif;
+    --font-sc: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-tc: "Noto Serif TC", "Songti TC", "PingFang TC", serif;
+    --font-num: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .language-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    height: 5px;
+  }
+  .language-bar span:nth-child(1) { background: var(--ink); }
+  .language-bar span:nth-child(2) { background: var(--saffron); }
+  .language-bar span:nth-child(3) { background: #6E8798; }
+
+  .page {
+    width: min(1120px, 100%);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 64px);
+  }
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 26px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+  .masthead strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero {
+    padding: clamp(64px, 11vw, 124px) 0 clamp(48px, 7vw, 76px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-tc);
+    font-size: clamp(3.1rem, 9vw, 6.4rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.06;
+  }
+  .hero .subline {
+    margin: 20px 0 0;
+    font-family: var(--font-en);
+    font-size: clamp(1.05rem, 2.5vw, 1.5rem);
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .hero .intro {
+    max-width: 46ch;
+    margin: 22px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+  .hero .intro span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .list-section { padding: clamp(34px, 5vw, 56px) 0 0; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .count {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .count b {
+    font-family: var(--font-num);
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: min(300px, 100%);
+    border-bottom: 1px solid var(--line);
+    padding: 6px 2px;
+    color: var(--muted);
+  }
+  .search:focus-within { border-color: var(--accent); }
+  .search svg { flex: none; }
+  .search input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    outline: 0;
+  }
+  .search input::placeholder { color: var(--muted); opacity: 1; }
+
+  .column-head,
+  .entry {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(0, 0.9fr) 3.6rem;
+    column-gap: clamp(12px, 2.4vw, 30px);
+    align-items: center;
+  }
+  .column-head {
+    padding: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  .column-head span small {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    color: #96A3AE;
+  }
+
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entry {
+    position: relative;
+    padding: clamp(22px, 3vw, 34px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .entry::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    width: 3px;
+    height: 0;
+    background: var(--saffron);
+    transform: translateY(-50%);
+    transition: height 180ms ease;
+  }
+  .entry:hover::before,
+  .entry:focus-within::before { height: 42%; }
+
+  .entry .num {
+    font-family: var(--font-num);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .entry .en {
+    font-family: var(--font-en);
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .entry .sc {
+    font-family: var(--font-sc);
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    font-weight: 400;
+  }
+  .entry .tc {
+    font-family: var(--font-tc);
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    font-weight: 500;
+  }
+  .entry .en, .entry .sc, .entry .tc {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .speak {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .speak:hover, .speak.speaking {
+    background: var(--wash);
+    border-color: var(--saffron);
+    color: var(--accent);
+  }
+  .speak svg { width: 13px; height: 13px; }
+
+  .copy {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 7px 11px;
+    font: inherit;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .copy:hover { background: var(--wash); border-color: var(--saffron); color: var(--accent); }
+  .copy.copied { background: var(--wash); border-color: var(--saffron); color: var(--accent); }
+  .copy svg { flex: none; }
+
+  .copy-fallback {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 5;
+    width: min(300px, 76vw);
+    padding: 12px;
+    background: var(--wash);
+    border: 1px solid var(--saffron);
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    box-shadow: 0 8px 24px rgba(20, 36, 59, 0.08);
+  }
+  .copy-fallback input {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 7px 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+  }
+
+  .empty {
+    padding: 44px 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .empty span { display: block; font-size: 0.86rem; }
+
+  footer {
+    margin-top: clamp(56px, 8vw, 96px);
+    padding: 24px 0 40px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (max-width: 700px) {
+    .column-head { display: none; }
+    .entry {
+      grid-template-columns: 2.2rem 1fr auto;
+      grid-template-areas:
+        "num en copy"
+        "sc sc sc"
+        "tc tc tc";
+      row-gap: 12px;
+    }
+    .entry .num { grid-area: num; align-self: start; padding-top: 7px; }
+    .entry .en { grid-area: en; }
+    .entry .copy { grid-area: copy; align-self: start; }
+    .entry .sc { grid-area: sc; display: block; }
+    .entry .tc { grid-area: tc; display: block; }
+    .entry .tc .speak { vertical-align: middle; margin-left: 8px; }
+    .entry .sc::before,
+    .entry .tc::before {
+      display: block;
+      margin-bottom: 3px;
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .entry .sc::before { content: "简体中文 · Simplified"; }
+    .entry .tc::before { content: "繁體中文 · Traditional"; }
+    .entry::before { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="language-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="page">
+    <header class="masthead">
+      <strong>港鐵站</strong>
+      <span>MTR Stations</span>
+    </header>
+
+    <section class="hero">
+      <h1>港鐵站</h1>
+      <p class="subline">English · 简体中文 · 繁體中文</p>
+      <p class="intro">
+        香港全部港鐵重鐵車站，三種語言並列。
+        <span>Every MTR heavy rail station in Hong Kong, shown side by side in three languages.</span>
+      </p>
+    </section>
+
+    <section class="list-section" aria-label="車站列表 / Station list">
+      <div class="toolbar">
+        <div class="count" id="count"></div>
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6.8" cy="6.8" r="4.6" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M10.2 10.2 14 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <input id="filter" type="search" autocomplete="off" placeholder="搜尋車站 / Search stations" aria-label="搜尋車站 / Search stations">
+        </label>
+      </div>
+
+      <div class="column-head" aria-hidden="true">
+        <span>No.</span>
+        <span>English<small>英文</small></span>
+        <span>简体中文<small>Simplified</small></span>
+        <span>繁體中文<small>Traditional</small></span>
+        <span></span>
+      </div>
+
+      <ol class="entries" id="entries"></ol>
+      <p class="empty" id="empty" hidden>找不到符合的車站。<span>No matching stations.</span></p>
+    </section>
+
+    <footer>
+      <span>港鐵站 · MTR Stations</span>
+      <span>靜態內容，適合分享 / Static content, made to share</span>
+      <span>只有繁體中文提供粵語朗讀 / Cantonese voice for Traditional Chinese only</span>
+    </footer>
+  </div>
+
+  <script>
+    // Add new entries here — one object per item. The page re-renders automatically.
+    const ENTRIES = [
+      { en: "Admiralty", sc: "金钟", tc: "金鐘" },
+      { en: "Airport", sc: "机场", tc: "機場" },
+      { en: "AsiaWorld-Expo", sc: "博览馆", tc: "博覽館" },
+      { en: "Austin", sc: "柯士甸", tc: "柯士甸" },
+      { en: "Causeway Bay", sc: "铜锣湾", tc: "銅鑼灣" },
+      { en: "Central", sc: "中环", tc: "中環" },
+      { en: "Chai Wan", sc: "柴湾", tc: "柴灣" },
+      { en: "Che Kung Temple", sc: "车公庙", tc: "車公廟" },
+      { en: "Cheung Sha Wan", sc: "长沙湾", tc: "長沙灣" },
+      { en: "Choi Hung", sc: "彩虹", tc: "彩虹" },
+      { en: "City One", sc: "第一城", tc: "第一城" },
+      { en: "Diamond Hill", sc: "钻石山", tc: "鑽石山" },
+      { en: "Disneyland Resort", sc: "迪士尼", tc: "迪士尼" },
+      { en: "East Tsim Sha Tsui", sc: "尖东", tc: "尖東" },
+      { en: "Exhibition Centre", sc: "会展", tc: "會展" },
+      { en: "Fanling", sc: "粉岭", tc: "粉嶺" },
+      { en: "Fo Tan", sc: "火炭", tc: "火炭" },
+      { en: "Fortress Hill", sc: "炮台山", tc: "炮台山" },
+      { en: "HKU", sc: "香港大学", tc: "香港大學" },
+      { en: "Hang Hau", sc: "坑口", tc: "坑口" },
+      { en: "Heng Fa Chuen", sc: "杏花邨", tc: "杏花邨" },
+      { en: "Heng On", sc: "恒安", tc: "恆安" },
+      { en: "Hin Keng", sc: "显径", tc: "顯徑" },
+      { en: "Ho Man Tin", sc: "何文田", tc: "何文田" },
+      { en: "Hong Kong", sc: "香港", tc: "香港" },
+      { en: "Hung Hom", sc: "红磡", tc: "紅磡" },
+      { en: "Jordan", sc: "佐敦", tc: "佐敦" },
+      { en: "Kai Tak", sc: "启德", tc: "啟德" },
+      { en: "Kam Sheung Road", sc: "锦上路", tc: "錦上路" },
+      { en: "Kennedy Town", sc: "坚尼地城", tc: "堅尼地城" },
+      { en: "Kowloon", sc: "九龙", tc: "九龍" },
+      { en: "Kowloon Bay", sc: "九龙湾", tc: "九龍灣" },
+      { en: "Kowloon Tong", sc: "九龙塘", tc: "九龍塘" },
+      { en: "Kwai Fong", sc: "葵芳", tc: "葵芳" },
+      { en: "Kwai Hing", sc: "葵兴", tc: "葵興" },
+      { en: "Kwun Tong", sc: "观塘", tc: "觀塘" },
+      { en: "LOHAS Park", sc: "康城", tc: "康城" },
+      { en: "Lai Chi Kok", sc: "荔枝角", tc: "荔枝角" },
+      { en: "Lai King", sc: "荔景", tc: "荔景" },
+      { en: "Lam Tin", sc: "蓝田", tc: "藍田" },
+      { en: "Lei Tung", sc: "利东", tc: "利東" },
+      { en: "Lo Wu", sc: "罗湖", tc: "羅湖" },
+      { en: "Lok Fu", sc: "乐富", tc: "樂富" },
+      { en: "Lok Ma Chau", sc: "落马洲", tc: "落馬洲" },
+      { en: "Long Ping", sc: "朗屏", tc: "朗屏" },
+      { en: "Ma On Shan", sc: "马鞍山", tc: "馬鞍山" },
+      { en: "Mei Foo", sc: "美孚", tc: "美孚" },
+      { en: "Mong Kok", sc: "旺角", tc: "旺角" },
+      { en: "Mong Kok East", sc: "旺角东", tc: "旺角東" },
+      { en: "Nam Cheong", sc: "南昌", tc: "南昌" },
+      { en: "Ngau Tau Kok", sc: "牛头角", tc: "牛頭角" },
+      { en: "North Point", sc: "北角", tc: "北角" },
+      { en: "Ocean Park", sc: "海洋公园", tc: "海洋公園" },
+      { en: "Olympic", sc: "奥运", tc: "奧運" },
+      { en: "Po Lam", sc: "宝琳", tc: "寶琳" },
+      { en: "Prince Edward", sc: "太子", tc: "太子" },
+      { en: "Quarry Bay", sc: "鲗鱼涌", tc: "鰂魚涌" },
+      { en: "Racecourse", sc: "马场", tc: "馬場" },
+      { en: "Sai Wan Ho", sc: "西湾河", tc: "西灣河" },
+      { en: "Sai Ying Pun", sc: "西营盘", tc: "西營盤" },
+      { en: "Sha Tin", sc: "沙田", tc: "沙田" },
+      { en: "Sha Tin Wai", sc: "沙田围", tc: "沙田圍" },
+      { en: "Sham Shui Po", sc: "深水埗", tc: "深水埗" },
+      { en: "Shau Kei Wan", sc: "筲箕湾", tc: "筲箕灣" },
+      { en: "Shek Kip Mei", sc: "石硖尾", tc: "石硤尾" },
+      { en: "Shek Mun", sc: "石门", tc: "石門" },
+      { en: "Sheung Shui", sc: "上水", tc: "上水" },
+      { en: "Sheung Wan", sc: "上环", tc: "上環" },
+      { en: "Siu Hong", sc: "兆康", tc: "兆康" },
+      { en: "South Horizons", sc: "海怡半岛", tc: "海怡半島" },
+      { en: "Sung Wong Toi", sc: "宋皇台", tc: "宋皇臺" },
+      { en: "Sunny Bay", sc: "欣澳", tc: "欣澳" },
+      { en: "Tai Koo", sc: "太古", tc: "太古" },
+      { en: "Tai Po Market", sc: "大埔墟", tc: "大埔墟" },
+      { en: "Tai Shui Hang", sc: "大水坑", tc: "大水坑" },
+      { en: "Tai Wai", sc: "大围", tc: "大圍" },
+      { en: "Tai Wo", sc: "太和", tc: "太和" },
+      { en: "Tai Wo Hau", sc: "大窝口", tc: "大窩口" },
+      { en: "Tin Hau", sc: "天后", tc: "天后" },
+      { en: "Tin Shui Wai", sc: "天水围", tc: "天水圍" },
+      { en: "Tiu Keng Leng", sc: "调景岭", tc: "調景嶺" },
+      { en: "To Kwa Wan", sc: "土瓜湾", tc: "土瓜灣" },
+      { en: "Tseung Kwan O", sc: "将军澳", tc: "將軍澳" },
+      { en: "Tsim Sha Tsui", sc: "尖沙咀", tc: "尖沙咀" },
+      { en: "Tsing Yi", sc: "青衣", tc: "青衣" },
+      { en: "Tsuen Wan", sc: "荃湾", tc: "荃灣" },
+      { en: "Tsuen Wan West", sc: "荃湾西", tc: "荃灣西" },
+      { en: "Tuen Mun", sc: "屯门", tc: "屯門" },
+      { en: "Tung Chung", sc: "东涌", tc: "東涌" },
+      { en: "University", sc: "大学", tc: "大學" },
+      { en: "Wan Chai", sc: "湾仔", tc: "灣仔" },
+      { en: "Whampoa", sc: "黄埔", tc: "黃埔" },
+      { en: "Wong Chuk Hang", sc: "黄竹坑", tc: "黃竹坑" },
+      { en: "Wong Tai Sin", sc: "黄大仙", tc: "黃大仙" },
+      { en: "Wu Kai Sha", sc: "乌溪沙", tc: "烏溪沙" },
+      { en: "Yau Ma Tei", sc: "油麻地", tc: "油麻地" },
+      { en: "Yau Tong", sc: "油塘", tc: "油塘" },
+      { en: "Yuen Long", sc: "元朗", tc: "元朗" }
+    ];
+
+    const list = document.getElementById("entries");
+    const count = document.getElementById("count");
+    const empty = document.getElementById("empty");
+    const filter = document.getElementById("filter");
+
+    const SPEAK_LANG = "zh-HK";
+    const SPEAK_LABEL = "粵語 / Cantonese";
+
+    const speakerIcon = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6.2h2.3L8.6 3.3v9.4L5.3 9.8H3z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.7 5.9a3 3 0 0 1 0 4.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+
+    // Only Cantonese is used. Chrome/Firefox need an explicit voice match,
+    // otherwise they may silently fall back to a Mandarin or other voice.
+    function matchCantoneseVoice() {
+      const voices = speechSynthesis.getVoices() || [];
+      const norm = value => (value || "").toLowerCase().replace(/_/g, "-");
+      const textOf = voice => ((voice.name || "") + " " + (voice.voiceURI || "")).toLowerCase();
+      const cantoneseWords = ["cantonese", "sinji", "sin-ji", "sin ji", "yue", "粵語", "粤语", "廣東話", "广东话"];
+
+      return voices.find(voice => {
+        const code = norm(voice.lang);
+        return code === "zh-hk" || code.startsWith("zh-hk-") ||
+               code === "zh-yue" || code.startsWith("zh-yue-") ||
+               cantoneseWords.some(word => textOf(voice).includes(word));
+      }) || null;
+    }
+
+    function speak(text, button) {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voice = matchCantoneseVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice ? voice.lang : SPEAK_LANG;
+      button.title = SPEAK_LABEL + " · " + (voice ? voice.name : "default voice");
+      utterance.onstart = () => button.classList.add("speaking");
+      utterance.onend = () => button.classList.remove("speaking");
+      utterance.onerror = () => button.classList.remove("speaking");
+      speechSynthesis.speak(utterance);
+    }
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.getVoices();
+      speechSynthesis.addEventListener("voiceschanged", () => speechSynthesis.getVoices());
+    }
+
+    function textCell(className, text) {
+      const cell = document.createElement("span");
+      cell.className = className;
+      cell.textContent = text;
+      return cell;
+    }
+
+    function speakingCell(text) {
+      const cell = textCell("tc", text);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "speak";
+      button.setAttribute("aria-label", "粵語朗讀 / Read aloud in Cantonese");
+      button.title = SPEAK_LABEL;
+      button.innerHTML = speakerIcon;
+      button.addEventListener("click", () => speak(text, button));
+      cell.appendChild(button);
+      return cell;
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (error) {
+          // Clipboard permission can be blocked inside preview panels or iframes.
+        }
+      }
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        const copied = document.execCommand("copy");
+        area.remove();
+        return copied;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function showManualCopy(row, button, label, text) {
+      row.querySelector(".copy-fallback")?.remove();
+      const box = document.createElement("div");
+      box.className = "copy-fallback";
+      const note = document.createElement("span");
+      note.textContent = "請選取文字後手動複製 / Select the text to copy";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.readOnly = true;
+      input.value = text;
+      box.append(note, input);
+      row.appendChild(box);
+      input.focus();
+      input.select();
+
+      const close = (event) => {
+        if (box.contains(event.target) || button.contains(event.target)) return;
+        box.remove();
+        label.textContent = "複製 / Copy";
+        document.removeEventListener("pointerdown", close);
+      };
+      document.addEventListener("pointerdown", close);
+    }
+
+    function render() {
+      const query = filter.value.trim().toLocaleLowerCase();
+      const shown = ENTRIES.filter(item =>
+        [item.en, item.sc, item.tc].some(value => value.toLocaleLowerCase().includes(query))
+      );
+
+      count.innerHTML = "";
+      const b = document.createElement("b");
+      b.textContent = String(ENTRIES.length).padStart(2, "0");
+      count.append(b, document.createTextNode(
+        ENTRIES.length === 1 ? " 個車站 / 1 station" : " 個車站 / " + ENTRIES.length + " stations"
+      ));
+
+      list.replaceChildren();
+      shown.forEach(item => {
+        const index = ENTRIES.indexOf(item) + 1;
+        const li = document.createElement("li");
+        li.className = "entry";
+
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = String(index).padStart(2, "0");
+
+        const en = textCell("en", item.en);
+        const sc = textCell("sc", item.sc);
+        const tc = speakingCell(item.tc);
+
+        const copy = document.createElement("button");
+        copy.className = "copy";
+        copy.type = "button";
+        copy.setAttribute("aria-label", "複製此車站 / Copy station");
+        copy.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M10.8 3.6H3.6a1 1 0 0 0-1 1v7.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span>複製 / Copy</span>';
+
+        copy.addEventListener("click", async () => {
+          const text = [item.en, item.sc, item.tc].join(" · ");
+          const label = copy.querySelector("span");
+          if (await copyToClipboard(text)) {
+            copy.classList.add("copied");
+            label.textContent = "已複製 / Copied";
+            window.setTimeout(() => {
+              copy.classList.remove("copied");
+              label.textContent = "複製 / Copy";
+            }, 1800);
+          } else {
+            label.textContent = "請選取 / Select";
+            showManualCopy(li, copy, label, text);
+          }
+        });
+
+        li.append(num, en, sc, tc, copy);
+        list.appendChild(li);
+      });
+
+      empty.hidden = shown.length !== 0;
+    }
+
+    filter.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
