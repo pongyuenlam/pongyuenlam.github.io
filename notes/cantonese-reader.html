@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>粵語朗讀 · Cantonese Reader</title>
-<meta name="description" content="輸入中文，在網頁上即時顯示，並用粵語朗讀出來。 / Type Chinese text, see it displayed instantly, and hear it read aloud in Cantonese.">
-<meta property="og:title" content="粵語朗讀 · Cantonese Reader">
+<title>廣東話朗讀 · Cantonese Reader</title>
+<meta name="description" content="輸入中文，在網頁上即時顯示，並用廣東話朗讀出來。 / Type Chinese text, see it displayed instantly, and hear it read aloud in Cantonese.">
+<meta property="og:title" content="廣東話朗讀 · Cantonese Reader">
 <meta property="og:description" content="Enter Chinese text, display it, and read it aloud in Cantonese. Runs entirely in your browser.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -265,15 +265,15 @@
 
   <div class="page">
     <header class="masthead">
-      <strong>粵語朗讀</strong>
+      <strong>廣東話朗讀</strong>
       <span>Cantonese Reader</span>
     </header>
 
     <section class="hero">
-      <h1>粵語朗讀</h1>
-      <p class="subline">中文輸入 · 粵語朗讀</p>
+      <h1>廣東話朗讀</h1>
+      <p class="subline">中文輸入 · 廣東話朗讀</p>
       <p class="intro">
-        輸入中文，頁面會即時顯示，並可用粵語朗讀出來。
+        輸入中文，頁面會即時顯示，並可用廣東話朗讀出來。
         <span>Type Chinese text; the page shows it instantly and can read it aloud in Cantonese.</span>
       </p>
     </section>
@@ -281,7 +281,7 @@
     <section class="app-section" aria-label="輸入與朗讀 / Input and read aloud">
       <div class="field-label">
         <b>請輸入中文 / Enter Chinese</b>
-        <span class="hint">請用中文，其他語言不會有粵語效果 / Chinese only — other languages will not read in Cantonese</span>
+        <span class="hint">請用中文，其他語言不會有廣東話效果 / Chinese only — other languages will not read in Cantonese</span>
       </div>
       <textarea id="input" placeholder="在此輸入中文…&#10;Type Chinese here…" autocomplete="off" aria-label="請輸入中文 / Enter Chinese"></textarea>
 
@@ -309,15 +309,15 @@
     </section>
 
     <footer>
-      <span>粵語朗讀 · Cantonese Reader</span>
+      <span>廣東話朗讀 · Cantonese Reader</span>
       <span>在你的瀏覽器裡執行 / Runs in your browser</span>
-      <span>需要裝置有粵語語音 / Requires a Cantonese voice on your device</span>
+      <span>需要裝置有廣東話語音 / Requires a Cantonese voice on your device</span>
     </footer>
   </div>
 
   <script>
     const SPEAK_LANG = "zh-HK";
-    const SPEAK_LABEL = "粵語 / Cantonese";
+    const SPEAK_LABEL = "廣東話 / Cantonese";
 
     const input = document.getElementById("input");
     const display = document.getElementById("display");
@@ -391,7 +391,7 @@
         statusEl.classList.remove("warn");
         statusEl.textContent = "已選用語音 / Voice ready: " + voice.name + " (" + (voice.lang || SPEAK_LANG) + ")";
       } else {
-        statusEl.textContent = "找不到粵語語音，朗讀可能會用其他語音。 / No Cantonese voice found — playback may use another voice.";
+        statusEl.textContent = "找不到廣東話語音，朗讀可能會用其他語音。 / No Cantonese voice found — playback may use another voice.";
         statusEl.classList.add("warn");
       }
     }
