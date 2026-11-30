@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>葵青食肆名錄</title>
+<meta name="description" content="葵青區持牌食肆名錄，可按名稱或地址即時搜尋，並用廣東話讀出食肆名稱。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F5F6;
+    --ink: #14243B;
+    --ink-soft: #45576B;
+    --muted: #778696;
+    --line: #D8DFE4;
+    --accent: #9A5B00;
+    --saffron: #D99A22;
+    --wash: #FBF3E3;
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --font-serif: "Noto Serif TC", "Songti TC", "PingFang TC", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .accent-bar { display: grid; grid-template-columns: 1fr 1fr; height: 5px; }
+  .accent-bar span:nth-child(1) { background: var(--saffron); }
+  .accent-bar span:nth-child(2) { background: var(--ink); }
+
+  .page {
+    width: min(880px, 100%);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 64px);
+  }
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 26px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+  .masthead strong { color: var(--ink); font-weight: 600; }
+  .masthead .back { color: var(--accent); text-decoration: none; }
+  .masthead .back:hover { text-decoration: underline; }
+
+  .hero {
+    padding: clamp(48px, 8vw, 92px) 0 clamp(30px, 4vw, 44px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.6rem, 8vw, 4.6rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+  }
+  .hero .intro {
+    max-width: 46ch;
+    margin: 20px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+  .hero .stats {
+    margin: 18px 0 0;
+    color: var(--accent);
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.8;
+  }
+  .hero .stats a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    word-break: break-all;
+  }
+  .hero .stats a:hover { color: #7c4800; }
+
+  .browser { padding-top: clamp(26px, 4vw, 40px); }
+
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--paper);
+    padding: 12px 0;
+    margin-bottom: 4px;
+  }
+
+  #search {
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  #search:focus { border-color: var(--saffron); box-shadow: 0 0 0 3px var(--wash); }
+  #search::placeholder { color: var(--muted); opacity: 1; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .chips button {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .chips button:hover { background: var(--wash); border-color: var(--saffron); }
+  .chips button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chips button .n { opacity: 0.72; margin-left: 6px; font-size: 0.78em; }
+
+  .count {
+    margin: 10px 0 18px;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row-main { flex: 1; min-width: 0; }
+
+  .name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.22rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .tag {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--wash);
+    color: var(--accent);
+    font-size: 0.72rem;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .tag.type { background: var(--ink); color: #fff; }
+
+  .addr {
+    margin: 8px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .speak {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-top: 2px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .speak:hover { background: var(--wash); border-color: var(--saffron); color: var(--accent); }
+  .speak svg { width: 17px; height: 17px; }
+  .row.speaking .speak { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .empty {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  footer {
+    margin-top: clamp(48px, 7vw, 80px);
+    padding: 24px 0 44px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.8;
+  }
+  footer p { margin: 0; }
+  footer .note { margin-bottom: 10px; color: var(--ink-soft); }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+
+  @media (max-width: 520px) {
+    .row { gap: 10px; }
+    .name { font-size: 1.1rem; }
+    .speak { width: 36px; height: 36px; }
+  }
+</style>
+</head>
+<body>
+  <div class="accent-bar" aria-hidden="true"><span></span><span></span></div>
+
+  <div class="page">
+    <header class="masthead">
+      <a class="back" href="hk-restaurants.html">← 香港食肆</a>
+      <strong>葵青食肆名錄</strong>
+    </header>
+
+    <section class="hero">
+      <h1>葵青食肆</h1>
+      <p class="intro">葵青區全部持牌食肆，可按名稱或地址即時搜尋，並用廣東話讀出食肆名稱和地址。</p>
+      <p class="stats" id="stats">正在載入…</p>
+    </section>
+
+    <section class="browser" aria-label="食肆名錄">
+      <div class="controls">
+        <input id="search" type="search" placeholder="搜尋名稱或地址…" aria-label="搜尋名稱或地址" autocomplete="off">
+        <div class="chips" id="chips"></div>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <footer>
+      <p class="note">如聽不到廣東話：Windows 請在「設定 → 時間與語言 → 語言與地區」新增「中文（香港特別行政區）」，再於「語音 → 管理語音」加入該語言的聲音（例如 Microsoft Tracy、Danny、HiuGaai）。</p>
+      <p>名單每日更新；資料按「現狀」提供，僅供參考。</p>
+      <p>本頁只涵蓋葵青區。</p>
+    </footer>
+  </div>
+
+  <script>
+    const TYPE_LABEL = { RL: "普通食肆", RR: "小食食肆", MR: "水上食肆" };
+    const INFO_LABEL = {
+      "#A": "露天座位",
+      "#B": "卡拉OK",
+      "#C": "卡拉OK豁免",
+      "#D": "ISO 22000",
+      "#E": "生肉",
+      "#F": "生蠔",
+      "#G": "刺身",
+      "#H": "壽司"
+    };
+
+    const listEl = document.getElementById("list");
+    const countEl = document.getElementById("count");
+    const statsEl = document.getElementById("stats");
+    const searchEl = document.getElementById("search");
+    const chipsEl = document.getElementById("chips");
+
+    let items = [];
+    let activeType = "all";
+    let query = "";
+    let speakingRow = null;
+
+    /* ---------- 讀音 ---------- */
+    function matchCantoneseVoice() {
+      const voices = speechSynthesis.getVoices() || [];
+      const norm = v => (v || "").toLowerCase().replace(/_/g, "-");
+      const textOf = v => ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+      const words = ["cantonese", "sinji", "sin-ji", "sin ji", "yue", "粵語", "粤语", "廣東話", "广东话"];
+      return voices.find(v => {
+        const code = norm(v.lang);
+        return code === "zh-hk" || code.startsWith("zh-hk-") ||
+               code === "zh-yue" || code.startsWith("zh-yue-") ||
+               words.some(w => textOf(v).includes(w));
+      }) || null;
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      if (speakingRow) { speakingRow.classList.remove("speaking"); speakingRow = null; }
+    }
+
+    function matchEnglishVoice() {
+      const voices = speechSynthesis.getVoices() || [];
+      const norm = v => (v || "").toLowerCase().replace(/_/g, "-");
+      const en = voices.filter(v => norm(v.lang).startsWith("en"));
+      if (!en.length) return null;
+
+      const label = v => ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+
+      // Exclude novelty / character voices (Bells, Zarvox, Grandma, Eddy…) and
+      // known male voices, so the fallback also lands on a female voice where possible.
+      const blocked = ["bells", "boing", "bubbles", "cellos", "jester", "organ", "superstar",
+        "trinoids", "whisper", "wobble", "zarvox", "bad news", "good news", "albert", "bahh",
+        "fred", "junior", "ralph", "grandma", "grandpa", "eddy", "reed", "rocko",
+        "david", "mark", "george", "guy", "davis", "tony", "jason", "andrew", "brian",
+        "eric", "roger", "steffan", "ryan", "christopher"];
+      const normal = en.filter(v => !blocked.some(b => label(v).includes(b)));
+      const list = normal.length ? normal : en;
+
+      // Preferred female voices, best first, to match the female Cantonese voice (Sinji).
+      // Includes macOS/Chrome names and Windows (SAPI / OneCore / natural) names.
+      const preferred = ["google uk english female", "google us english", "samantha", "karen",
+        "moira", "tessa", "shelley", "sandy", "flo", "kathy",
+        "aria", "jenny", "sonia", "zira", "hazel", "libby", "natasha", "michelle",
+        "eva", "clara", "molly", "maisie", "nancy", "amber", "ashley", "ana", "cora",
+        "elizabeth", "monica", "emma", "olivia", "ava"];
+      for (const p of preferred) {
+        const hit = list.find(v => label(v).includes(p));
+        if (hit) return hit;
+      }
+      return list.find(v => label(v).includes("female")) || list[0] || null;
+    }
+
+    const CJK = /[\u4e00-\u9fff]/;
+
+    function voiceFor(text) {
+      return CJK.test(text)
+        ? { voice: matchCantoneseVoice(), lang: "zh-HK" }
+        : { voice: matchEnglishVoice(), lang: "en-HK" };
+    }
+
+    function speakItem(item, row) {
+      if (!("speechSynthesis" in window)) return;
+      if (speakingRow === row) { stopSpeaking(); return; }
+      stopSpeaking();
+
+      const parts = [item.name, item.address].filter(Boolean);
+      speakingRow = row;
+      row.classList.add("speaking");
+
+      let i = 0;
+      const next = () => {
+        if (speakingRow !== row) return;
+        if (i >= parts.length) { stopSpeaking(); return; }
+        const text = parts[i++];
+        const pick = voiceFor(text);
+        const u = new SpeechSynthesisUtterance(text);
+        if (pick.voice) u.voice = pick.voice;
+        u.lang = pick.voice ? pick.voice.lang : pick.lang;
+        u.rate = 0.95;
+        u.onend = next;
+        u.onerror = next;
+        speechSynthesis.speak(u);
+      };
+      next();
+    }
+
+    /* ---------- CSV ---------- */
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], field = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQuotes) {
+          if (c === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else inQuotes = false;
+          } else field += c;
+        } else if (c === '"') inQuotes = true;
+        else if (c === ",") { row.push(field); field = ""; }
+        else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+        else if (c !== "\r") field += c;
+      }
+      if (field !== "" || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+
+    function loadData(text) {
+      const rows = parseCSV(text);
+      if (!rows.length) return;
+      const head = rows[0].map(h => h.trim());
+      const idx = name => head.indexOf(name);
+      const iName = idx("name"), iAddr = idx("address"), iType = idx("type"), iInfo = idx("info");
+      items = rows.slice(1)
+        .filter(r => r.length >= 4)
+        .map(r => ({
+          name: (r[iName] || "").trim(),
+          address: (r[iAddr] || "").trim(),
+          type: (r[iType] || "").trim(),
+          info: (r[iInfo] || "").trim()
+        }))
+        .filter(o => o.name);
+      items.sort((a, b) => a.name.localeCompare(b.name, "zh-Hant"));
+    }
+
+    /* ---------- 介面 ---------- */
+    function buildChips() {
+      const counts = {};
+      items.forEach(o => { counts[o.type] = (counts[o.type] || 0) + 1; });
+      const order = ["RL", "RR", "MR"];
+      const defs = [{ key: "all", label: "全部", n: items.length }]
+        .concat(order.filter(k => counts[k]).map(k => ({ key: k, label: TYPE_LABEL[k] || k, n: counts[k] })));
+
+      chipsEl.textContent = "";
+      defs.forEach(d => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.type = d.key;
+        b.setAttribute("aria-pressed", String(d.key === activeType));
+        b.append(document.createTextNode(d.label));
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = d.n;
+        b.append(n);
+        b.addEventListener("click", () => {
+          activeType = d.key;
+          chipsEl.querySelectorAll("button").forEach(x =>
+            x.setAttribute("aria-pressed", String(x.dataset.type === activeType)));
+          render();
+        });
+        chipsEl.append(b);
+      });
+    }
+
+    function tagsFor(item) {
+      const frag = document.createDocumentFragment();
+      const t = document.createElement("span");
+      t.className = "tag type";
+      t.textContent = TYPE_LABEL[item.type] || "持牌食肆";
+      frag.append(t);
+      (item.info || "").split("#").filter(Boolean).forEach(code => {
+        const label = INFO_LABEL["#" + code];
+        if (!label) return;
+        const s = document.createElement("span");
+        s.className = "tag";
+        s.textContent = label;
+        frag.append(s);
+      });
+      return frag;
+    }
+
+    function render() {
+      const q = query.trim().toLowerCase();
+      const shown = items.filter(o => {
+        if (activeType !== "all" && o.type !== activeType) return false;
+        if (!q) return true;
+        return o.name.toLowerCase().includes(q) || o.address.toLowerCase().includes(q);
+      });
+
+      countEl.textContent = q || activeType !== "all"
+        ? `顯示 ${shown.length} 間（共 ${items.length} 間）`
+        : `共 ${items.length} 間`;
+
+      listEl.textContent = "";
+
+      if (!shown.length) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "找不到符合的食肆。";
+        listEl.append(li);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      shown.forEach(o => {
+        const li = document.createElement("li");
+        li.className = "row";
+
+        const main = document.createElement("div");
+        main.className = "row-main";
+
+        const h2 = document.createElement("h2");
+        h2.className = "name";
+        h2.textContent = o.name;
+
+        const tags = document.createElement("p");
+        tags.className = "tags";
+        tags.append(tagsFor(o));
+
+        const addr = document.createElement("p");
+        addr.className = "addr";
+        addr.textContent = o.address;
+
+        main.append(h2, tags, addr);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "speak";
+        btn.setAttribute("aria-label", "讀出「" + o.name + "」及地址");
+        btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6.2h2.3L8.6 3.3v9.4L5.3 9.8H3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.7 5.9a3 3 0 0 1 0 4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+        btn.addEventListener("click", () => speakItem(o, li));
+
+        li.append(main, btn);
+        frag.append(li);
+      });
+      listEl.append(frag);
+    }
+
+    searchEl.addEventListener("input", () => { query = searchEl.value; render(); });
+
+    /* ---------- 載入 ---------- */
+    fetch("data/kwaitsing-restaurants.csv")
+      .then(r => {
+        if (!r.ok) throw new Error(r.status);
+        return r.text();
+      })
+      .then(text => {
+        loadData(text);
+        statsEl.textContent = "";
+        statsEl.append(document.createTextNode(
+          `共 ${items.length} 間持牌食肆 · 資料來源：資料一線通（DATA.GOV.HK）／食物環境衞生署，2026年11月30日擷取 · `
+        ));
+        const src = document.createElement("a");
+        src.href = "https://data.gov.hk/tc-data/dataset/hk-fehd-fehdlmis-restaurant-licences";
+        src.target = "_blank";
+        src.rel = "noopener";
+        src.textContent = "https://data.gov.hk/tc-data/dataset/hk-fehd-fehdlmis-restaurant-licences";
+        statsEl.append(src);
+        statsEl.append(document.createTextNode(" · 使用條款："));
+        const terms = document.createElement("a");
+        terms.href = "https://data.gov.hk/tc/terms-and-conditions";
+        terms.target = "_blank";
+        terms.rel = "noopener";
+        terms.textContent = "https://data.gov.hk/tc/terms-and-conditions";
+        statsEl.append(terms);
+        statsEl.append(document.createTextNode("（本應用程式依循此條款製作；條款准許資料作商業及非商業用途，只需註明來源）"));
+        statsEl.append(document.createTextNode(" · 製作日期：2026年11月30日"));
+        buildChips();
+        render();
+      })
+      .catch(() => {
+        statsEl.textContent = "無法載入食肆資料，請稍後再試。";
+        countEl.textContent = "";
+      });
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.getVoices();
+      speechSynthesis.addEventListener("voiceschanged", () => {});
+    }
+  </script>
+</body>
+</html>
