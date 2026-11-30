@@ -378,6 +378,24 @@
       try { lib.customPinyin(HK_PLACE_PINYIN); } catch (error) { /* keep defaults */ }
     }
 
+    // The voice reads characters with its own dictionary, so the pinyin fix above
+    // only changes the display. These stand-in characters make the audio match it
+    // (e.g. 涌 → 沖 so it is spoken as "chōng").
+    const SPEECH_FIX = {
+      "東涌": "東沖",
+      "葵涌": "葵沖",
+      "鰂魚涌": "鰂魚沖",
+      "大埔": "大布"
+    };
+
+    function toSpeechText(text) {
+      let result = text;
+      Object.keys(SPEECH_FIX).forEach(word => {
+        result = result.split(word).join(SPEECH_FIX[word]);
+      });
+      return result;
+    }
+
     // Render each Chinese character as <ruby> with its pinyin above it.
     function toRuby(text) {
       const lib = pinyinLib();
@@ -464,7 +482,7 @@
       }
       statusEl.classList.remove("warn");
       stopSpeaking();
-      const utterance = new SpeechSynthesisUtterance(clean);
+      const utterance = new SpeechSynthesisUtterance(toSpeechText(clean));
       currentUtterance = utterance; // keep a reference so Chrome does not drop it
       const voice = matchMandarinVoice();
       if (voice) utterance.voice = voice;
