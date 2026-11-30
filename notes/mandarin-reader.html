@@ -241,6 +241,31 @@
   }
   .status.warn { color: var(--accent); }
 
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle input { accent-color: var(--accent); margin: 0; }
+
+  .display-text.ruby-on { line-height: 2.15; }
+  .display-text ruby {
+    ruby-position: over;
+    margin: 0 0.02em;
+  }
+  .display-text rt {
+    font-family: var(--font-ui);
+    font-size: 0.42em;
+    font-weight: 400;
+    color: var(--accent);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
   footer {
     margin-top: clamp(56px, 8vw, 96px);
     padding: 24px 0 40px;
@@ -304,6 +329,7 @@
           <span id="speak-label">朗讀 / Read aloud</span>
         </button>
         <button type="button" class="btn-ghost" id="clear">清除 / Clear</button>
+        <label class="toggle"><input type="checkbox" id="pinyin-toggle" checked> 顯示拼音 / Show pinyin</label>
       </div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <p class="status warn" id="platform-note" hidden></p>
@@ -317,6 +343,7 @@
     </footer>
   </div>
 
+  <script src="vendor/pinyin-pro.min.js"></script>
   <script>
     const SPEAK_LANG = "zh-CN";
     const SPEAK_LABEL = "普通話 / Mandarin";
@@ -329,6 +356,41 @@
     const clearBtn = document.getElementById("clear");
     const statusEl = document.getElementById("status");
     const samples = document.getElementById("samples");
+    const pinyinToggle = document.getElementById("pinyin-toggle");
+    const pinyinLib = () => window.pinyinPro || window.PinyinPro || null;
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    // Hong Kong place names whose readings differ from the Mainland defaults.
+    const HK_PLACE_PINYIN = {
+      "東涌": "dōng chōng",
+      "葵涌": "kuí chōng",
+      "鰂魚涌": "zéi yú chōng",
+      "大埔": "dà bù",
+      "車公廟": "chē gōng miào"
+    };
+
+    function initPinyinDict() {
+      const lib = pinyinLib();
+      if (!lib || !lib.customPinyin) return;
+      try { lib.customPinyin(HK_PLACE_PINYIN); } catch (error) { /* keep defaults */ }
+    }
+
+    // Render each Chinese character as <ruby> with its pinyin above it.
+    function toRuby(text) {
+      const lib = pinyinLib();
+      if (!lib || !pinyinToggle.checked) return escapeHtml(text);
+      const parts = lib.pinyin(text, { type: "all", toneType: "symbol" });
+      return parts.map(part => {
+        const origin = part.origin || "";
+        if (origin === "\n") return "<br>";
+        const ch = escapeHtml(origin);
+        if (!part.isZh || !part.pinyin || part.pinyin === origin) return ch;
+        return "<ruby>" + ch + "<rt>" + escapeHtml(part.pinyin) + "</rt></ruby>";
+      }).join("");
+    }
 
     // Only Mandarin is used. Chrome/Firefox need an explicit voice match,
     // otherwise they may silently fall back to a Cantonese or other voice.
@@ -443,14 +505,18 @@
       const text = input.value;
       if (text.trim()) {
         display.classList.remove("empty");
-        display.textContent = text;
+        display.classList.toggle("ruby-on", pinyinToggle.checked && !!pinyinLib());
+        display.innerHTML = toRuby(text);
       } else {
         display.classList.add("empty");
+        display.classList.remove("ruby-on");
         display.innerHTML = '你輸入的中文會顯示在這裡。<br><span style="font-size:0.7em;color:var(--muted)">Your Chinese text will appear here.</span>';
       }
       const n = Array.from(text).length;
       countEl.textContent = n + " 字 / " + n + " character" + (n === 1 ? "" : "s");
     }
+
+    pinyinToggle.addEventListener("change", renderDisplay);
 
     input.addEventListener("input", renderDisplay);
 
@@ -481,6 +547,7 @@
       speak(input.value);
     });
 
+    initPinyinDict();
     updateVoiceStatus();
     renderDisplay();
 
