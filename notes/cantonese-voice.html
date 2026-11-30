@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安裝廣東話語音｜香港食肆</title>
+<meta name="description" content="如何在 Windows、macOS、iPhone 及 Android 上安裝廣東話語音，以便收聽香港食肆名錄的朗讀。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F5F6;
+    --ink: #14243B;
+    --ink-soft: #45576B;
+    --muted: #778696;
+    --line: #D8DFE4;
+    --accent: #9A5B00;
+    --saffron: #D99A22;
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --font-serif: "Noto Serif TC", "Songti TC", "PingFang TC", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .accent-bar { display: grid; grid-template-columns: 1fr 1fr; height: 5px; }
+  .accent-bar span:nth-child(1) { background: var(--saffron); }
+  .accent-bar span:nth-child(2) { background: var(--ink); }
+
+  .page {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 48px);
+  }
+
+  .masthead {
+    padding: 26px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+  .masthead a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .masthead a:hover { color: var(--accent); }
+
+  .hero {
+    padding: clamp(36px, 5vw, 60px) 0 clamp(18px, 3vw, 26px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 5.5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.15;
+  }
+  .hero .intro {
+    max-width: 52ch;
+    margin: 14px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .status {
+    margin: 18px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+  }
+  .status.ok { border-color: #B7D8C2; background: #F1F8F3; color: #235B36; }
+  .status.warn { border-color: #E6CBA0; background: #FCF6EC; color: #7A4A00; }
+
+  section { padding: clamp(26px, 4vw, 38px) 0 0; }
+  section h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  section h2 .en {
+    margin-left: 8px;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+  section p { margin: 8px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+  section ol, section ul { margin: 10px 0 0; padding-left: 1.4em; color: var(--ink-soft); font-size: 0.92rem; }
+  section li { margin: 5px 0; }
+  section li strong { color: var(--ink); font-weight: 600; }
+  code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #E7ECEF;
+    color: var(--ink);
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86em;
+  }
+  .tip {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--saffron);
+    background: #FBF7EF;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+  }
+
+  footer {
+    margin-top: clamp(36px, 5vw, 56px);
+    padding: 24px 0 44px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.8;
+  }
+  footer p { margin: 0; }
+  footer a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+  <div class="accent-bar" aria-hidden="true"><span></span><span></span></div>
+
+  <div class="page">
+    <header class="masthead">
+      <a href="/notes/hk-restaurants.html">← 返回香港食肆</a>
+    </header>
+
+    <section class="hero">
+      <h1>安裝廣東話語音</h1>
+      <p class="intro">本網站的朗讀功能使用裝置內建的語音。若你的電腦或手機未有廣東話語音，可按以下步驟安裝，費用全免。安裝後重新載入食肆名單頁，即可用廣東話讀出食肆名稱和地址。</p>
+      <p class="status" id="status">正在檢查此裝置的語音…</p>
+    </section>
+
+    <section>
+      <h2>iPhone / iPad <span class="en">iOS</span></h2>
+      <ol>
+        <li>開啟「設定」→「輔助使用」→「朗讀內容」→「聲音」。</li>
+        <li>選擇「中文（粵語）」。</li>
+      </ol>
+      <p class="tip">如用 Chrome 仍未能讀出，請改用 Safari 開啟本網站。iOS 上所有瀏覽器都以 WebKit 運作，Safari 對語音的支援最穩定。</p>
+    </section>
+
+    <section>
+      <h2>Android <span class="en">Chrome</span></h2>
+      <ol>
+        <li>開啟「設定」→「系統」→「語言與輸入」→「文字轉語音輸出」。</li>
+        <li>確認所選引擎為 <strong>Google 文字轉語音</strong>。部分品牌的自家引擎未必支援粵語。</li>
+        <li>點「安裝語音資料」，選擇「中文（香港）」，下載完成即可。</li>
+        <li>回到 Chrome，重新載入食肆名單頁。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Windows <span class="en">Chrome / Edge</span></h2>
+      <ol>
+        <li>開啟「設定」→「時間與語言」→「語言與地區」。</li>
+        <li>「新增語言」，選擇「中文（香港特別行政區）」。</li>
+        <li>在該語言按「⋯」→「語言選項」，於「語音」一欄下載語音套件。</li>
+        <li>亦可到「設定」→「時間與語言」→「語音」→「管理語音」確認已加入該語言的聲音。</li>
+      </ol>
+      <p class="tip">Windows 的英文語音會自動選用女聲（Zira 或 Hazel），與廣東話女聲配合。</p>
+    </section>
+
+    <section>
+      <h2>macOS <span class="en">Chrome / Safari</span></h2>
+      <p>macOS 一般已內建廣東話語音「Sinji」，通常無需安裝。如沒有聲音：</p>
+      <ol>
+        <li>開啟「系統設定」→「輔助使用」→「朗讀內容」。</li>
+        <li>「系統聲音」→「管理聲音」→ 選擇「中文（粵語）」並下載。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>幾點須知</h2>
+      <ul>
+        <li><strong>必須點擊按鈕</strong>：手機及電腦的瀏覽器都要求由用家點擊後才可播放聲音，這是瀏覽器的安全限制。</li>
+        <li><strong>語音清單需時載入</strong>：頁面剛開啟時可能仍未找到語音，請稍等一兩秒或重新載入。</li>
+        <li><strong>英文名稱用英文讀</strong>：如食肆名稱只有英文，會以英文女聲讀出；中文名稱及地址則用廣東話。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>語音由你的裝置提供，本網站不會收集任何個人資料。 · <a href="/notes/hk-restaurants.html">返回香港食肆</a></p>
+    </footer>
+  </div>
+
+<script>
+  (function () {
+    var statusEl = document.getElementById("status");
+
+    function matchCantoneseVoice() {
+      var voices = speechSynthesis.getVoices() || [];
+      var norm = function (v) { return (v || "").toLowerCase().replace(/_/g, "-"); };
+      var byLang = voices.filter(function (v) {
+        var l = norm(v.lang);
+        return l.indexOf("zh-hk") === 0 || l.indexOf("zh-yue") === 0 || l.indexOf("yue") === 0;
+      });
+      if (byLang.length) return byLang[0];
+      var words = ["cantonese", "粵語", "廣東話", "yue"];
+      return voices.filter(function (v) {
+        var n = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+        return words.some(function (w) { return n.indexOf(w) !== -1; });
+      })[0] || null;
+    }
+
+    function check() {
+      var voices = speechSynthesis.getVoices() || [];
+      if (!voices.length) return; // still loading
+      var v = matchCantoneseVoice();
+      if (v) {
+        statusEl.className = "status ok";
+        statusEl.textContent = "此裝置已安裝廣東話語音（" + v.name + "），可直接返回食肆名單收聽。";
+      } else {
+        statusEl.className = "status warn";
+        statusEl.textContent = "此裝置暫未偵測到廣東話語音，請按下方對應你裝置的步驟安裝。";
+      }
+    }
+
+    speechSynthesis.addEventListener("voiceschanged", check);
+    setTimeout(check, 400);
+    setTimeout(check, 1500);
+  })();
+</script>
+</body>
+</html>
