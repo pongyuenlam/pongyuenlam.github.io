@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香港食肆</title>
+<meta name="description" content="香港持牌食肆名單，按地圖分區瀏覽。現已開放沙田區。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F5F6;
+    --ink: #14243B;
+    --ink-soft: #45576B;
+    --muted: #778696;
+    --line: #D8DFE4;
+    --accent: #9A5B00;
+    --saffron: #D99A22;
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --font-serif: "Noto Serif TC", "Songti TC", "PingFang TC", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .accent-bar { display: grid; grid-template-columns: 1fr 1fr; height: 5px; }
+  .accent-bar span:nth-child(1) { background: var(--saffron); }
+  .accent-bar span:nth-child(2) { background: var(--ink); }
+
+  .page {
+    width: min(960px, 100%);
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 48px);
+  }
+
+  .masthead {
+    padding: 26px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+  .masthead strong { color: var(--ink); font-weight: 600; }
+
+  .hero {
+    padding: clamp(40px, 6vw, 72px) 0 clamp(20px, 3vw, 30px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 6.5vw, 3.8rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+  }
+  .hero .intro {
+    max-width: 48ch;
+    margin: 16px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .hero .intro strong { color: var(--accent); font-weight: 600; }
+
+  .map-figure { margin: clamp(20px, 3vw, 30px) 0 0; }
+
+  .map-frame {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #EEF3F6;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .map-inner {
+    position: relative;
+    min-width: 640px;
+  }
+
+  .map-inner img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid #5E7183;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .dot.active {
+    width: 11px;
+    height: 11px;
+    background: var(--saffron);
+    border-color: #fff;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .pin {
+    position: absolute;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.94);
+    border: 1px solid rgba(20,36,59,.18);
+    box-shadow: 0 1px 3px rgba(20,36,59,.18);
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: nowrap;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .pin.above { transform: translate(-50%, calc(-100% - 9px)); }
+  .pin.below { transform: translate(-50%, 11px); }
+  .pin.left  { transform: translate(calc(-100% - 9px), -50%); }
+  .pin.right { transform: translate(9px, -50%); }
+
+  .pin.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    box-shadow: 0 2px 6px rgba(154,91,0,.35);
+  }
+  .pin.active:hover { background: #7c4800; }
+
+  figcaption {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.74rem;
+    line-height: 1.7;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .legend .key { display: inline-flex; align-items: center; gap: 7px; }
+  .legend .mark {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #fff; border: 1.5px solid #5E7183;
+  }
+  .legend .mark.open { background: var(--saffron); border-color: #fff; box-shadow: 0 0 0 1.5px var(--accent); }
+
+  footer {
+    margin-top: clamp(36px, 5vw, 56px);
+    padding: 24px 0 44px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.8;
+  }
+  footer p { margin: 0; }
+  footer a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="accent-bar" aria-hidden="true"><span></span><span></span></div>
+
+  <div class="page">
+    <header class="masthead">
+      <strong>香港食肆</strong>
+    </header>
+
+    <section class="hero">
+      <h1>香港食肆</h1>
+      <p class="intro">食物環境衞生署的持牌食肆名單，按分區瀏覽。可按名稱或地址即時搜尋，並用廣東話讀出食肆名稱和地址。現時已開放<strong>沙田</strong>，其他分區將陸續推出。</p>
+    </section>
+
+    <figure class="map-figure">
+      <div class="map-frame">
+        <div class="map-inner">
+          <img src="/images/hk-map-gemini.jpg" alt="香港地形圖，由 Google Gemini 生成" width="1408" height="768" loading="lazy">
+
+          <span class="dot" style="left:58.6%;top:11.1%"></span>
+          <span class="pin above" style="left:58.6%;top:11.1%">北區</span>
+
+          <span class="dot" style="left:45.9%;top:27.8%"></span>
+          <span class="pin above" style="left:45.9%;top:27.8%">大埔</span>
+
+          <span class="dot" style="left:34.7%;top:28.7%"></span>
+          <span class="pin above" style="left:34.7%;top:28.7%">元朗</span>
+
+          <span class="dot" style="left:26.6%;top:40.9%"></span>
+          <span class="pin above" style="left:26.6%;top:40.9%">屯門</span>
+
+          <span class="dot" style="left:49.8%;top:46.2%"></span>
+          <span class="pin left" style="left:49.8%;top:46.2%">荃灣</span>
+
+          <span class="dot" style="left:55.2%;top:52.0%"></span>
+          <span class="pin left" style="left:55.2%;top:52.0%">葵青</span>
+
+          <span class="dot" style="left:58.1%;top:58.2%"></span>
+          <span class="pin left" style="left:58.1%;top:58.2%">深水埗</span>
+
+          <span class="dot" style="left:59.6%;top:55.6%"></span>
+          <span class="pin right" style="left:59.6%;top:55.6%">旺角</span>
+
+          <span class="dot" style="left:65.9%;top:57.3%"></span>
+          <span class="pin right" style="left:65.9%;top:57.3%">九龍城</span>
+
+          <span class="dot" style="left:67.4%;top:52.9%"></span>
+          <span class="pin above" style="left:67.4%;top:52.9%">黃大仙</span>
+
+          <span class="dot" style="left:56.2%;top:64.5%"></span>
+          <span class="pin left" style="left:56.2%;top:64.5%">油尖</span>
+
+          <span class="dot" style="left:71.5%;top:61.5%"></span>
+          <span class="pin right" style="left:71.5%;top:61.5%">觀塘</span>
+
+          <span class="dot" style="left:83.0%;top:52.0%"></span>
+          <span class="pin right" style="left:83.0%;top:52.0%">西貢</span>
+
+          <span class="dot active" style="left:66.9%;top:45.7%"></span>
+          <a class="pin active above" style="left:66.9%;top:45.7%" href="shatin-restaurants.html" aria-label="沙田：903 間持牌食肆">沙田</a>
+
+          <span class="dot" style="left:54.2%;top:76.2%"></span>
+          <span class="pin left" style="left:54.2%;top:76.2%">中西區</span>
+
+          <span class="dot" style="left:61.5%;top:76.7%"></span>
+          <span class="pin below" style="left:61.5%;top:76.7%">灣仔</span>
+
+          <span class="dot" style="left:67.4%;top:78.9%"></span>
+          <span class="pin right" style="left:67.4%;top:78.9%">東區</span>
+
+          <span class="dot" style="left:60.5%;top:85.7%"></span>
+          <span class="pin below" style="left:60.5%;top:85.7%">南區</span>
+
+          <span class="dot" style="left:22.0%;top:76.7%"></span>
+          <span class="pin above" style="left:22.0%;top:76.7%">離島</span>
+
+          <span class="dot" style="left:10.7%;top:90.5%"></span>
+          <span class="pin above" style="left:10.7%;top:90.5%">美食車</span>
+        </div>
+      </div>
+      <figcaption>地圖由 Google Gemini（gemini.google.com）於 2026年11月30日，根據提示「give me a top view of Hong Kong map」生成，僅作示意，非按實際比例。</figcaption>
+    </figure>
+
+    <p class="legend">
+      <span class="key"><span class="mark open"></span>已開放（可點擊）</span>
+      <span class="key"><span class="mark"></span>即將推出</span>
+    </p>
+
+    <footer>
+      <p>資料來源：資料一線通（<a href="https://data.gov.hk/tc-data/dataset/hk-fehd-fehdlmis-restaurant-licences" target="_blank" rel="noopener">https://data.gov.hk/tc-data/dataset/hk-fehd-fehdlmis-restaurant-licences</a>）／食物環境衞生署，2026年11月30日擷取。</p>
+      <p>資料按「現狀」提供，僅供參考。</p>
+    </footer>
+  </div>
+</body>
+</html>
