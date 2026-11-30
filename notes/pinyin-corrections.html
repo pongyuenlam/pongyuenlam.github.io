@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香港地名讀音修正｜普通話朗讀</title>
+<meta name="description" content="普通話朗讀頁面就香港地名（東涌、葵涌、鰂魚涌、大埔等）所作的拼音與讀音修正說明。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F5F6;
+    --ink: #14243B;
+    --ink-soft: #45576B;
+    --muted: #778696;
+    --line: #D8DFE4;
+    --accent: #9A5B00;
+    --saffron: #D99A22;
+    --wash: #FBF3E3;
+    --font-ui: "IBM Plex Sans", "PingFang TC", "Microsoft YaHei", sans-serif;
+    --font-tc: "Noto Serif TC", "Songti TC", "PingFang TC", serif;
+    --font-num: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .language-bar { display: grid; grid-template-columns: 1fr 1fr; height: 5px; }
+  .language-bar span:nth-child(1) { background: var(--saffron); }
+  .language-bar span:nth-child(2) { background: var(--ink); }
+
+  .page {
+    width: min(820px, 100%);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 56px);
+  }
+
+  .masthead {
+    padding: 26px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .masthead a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .masthead a:hover { color: var(--accent); }
+
+  .hero {
+    padding: clamp(36px, 6vw, 64px) 0 clamp(24px, 4vw, 36px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-tc);
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.15;
+  }
+  .hero .intro {
+    max-width: 52ch;
+    margin: 16px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.96rem;
+  }
+
+  section { padding: clamp(28px, 4vw, 40px) 0 0; }
+  h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-tc);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  p { margin: 10px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+  table {
+    width: 100%;
+    margin-top: 14px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+  td.word { font-family: var(--font-tc); font-size: 1.05rem; color: var(--ink); }
+  td.pinyin { font-family: var(--font-num); font-size: 0.86rem; color: var(--ink-soft); }
+  td.pinyin.fixed { color: var(--accent); }
+  .note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--saffron);
+    background: #FBF7EF;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+  }
+
+  footer {
+    margin-top: clamp(40px, 6vw, 64px);
+    padding: 24px 0 44px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.8;
+  }
+  footer a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+  @media (max-width: 520px) {
+    th, td { padding: 8px 8px; }
+    td.pinyin { font-size: 0.8rem; }
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+  <div class="language-bar" aria-hidden="true"><span></span><span></span></div>
+
+  <div class="page">
+    <header class="masthead">
+      <a href="mandarin-reader.html">← 普通話朗讀</a>
+    </header>
+
+    <section class="hero">
+      <h1>香港地名讀音修正</h1>
+      <p class="intro">普通話朗讀頁面以一般普通話讀音為準，但香港部分地名沿用本地讀法，與語音引擎的預設字典不同。以下列出本頁所作的修正，讓顯示的拼音與朗讀出來的聲音一致。</p>
+    </section>
+
+    <section>
+      <h2>已修正的地名</h2>
+      <table>
+        <thead>
+          <tr><th>地名</th><th>預設讀音（內地字典）</th><th>本頁顯示</th><th>朗讀處理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">東涌</td><td class="pinyin">dōng yǒng</td><td class="pinyin fixed">dōng chōng</td><td>以「東沖」朗讀</td></tr>
+          <tr><td class="word">葵涌</td><td class="pinyin">kuí yǒng</td><td class="pinyin fixed">kuí chōng</td><td>以「葵沖」朗讀</td></tr>
+          <tr><td class="word">鰂魚涌</td><td class="pinyin">zéi yú yǒng</td><td class="pinyin fixed">zéi yú chōng</td><td>以「鰂魚沖」朗讀</td></tr>
+          <tr><td class="word">大埔</td><td class="pinyin">dà pǔ</td><td class="pinyin fixed">dà bù</td><td>以「大布」朗讀</td></tr>
+          <tr><td class="word">車公廟</td><td class="pinyin">jū gōng miào</td><td class="pinyin fixed">chē gōng miào</td><td>拼音已修正，朗讀暫未處理</td></tr>
+        </tbody>
+      </table>
+      <p class="note">「涌」在香港地名讀 chōng（如東涌、葵涌），而內地字典的預設讀音是 yǒng；「埔」在大埔讀 bù，而非 pǔ。</p>
+    </section>
+
+    <section>
+      <h2>修正方式</h2>
+      <p>頁面使用開源拼音函式庫 pinyin-pro 為每個字標示拼音。對於上表地名，會先以一份小型自訂詞表覆寫讀音，令顯示的拼音正確。</p>
+      <p>由於語音引擎有自己的字典、不受網頁控制，朗讀時會先把地名換成同音字（例如「東涌」→「東沖」）再交給語音，令聲音與拼音一致。畫面顯示的文字始終保持原樣，不會被替換。</p>
+    </section>
+
+    <section>
+      <h2>其他說明</h2>
+      <p>拼音僅供學習參考。多音字、人名、店名及部分專有名詞仍可能標錯；若遇到明顯錯誤，可加入自訂詞表修正。</p>
+      <p>語音由裝置提供：macOS 及 iPhone／iPad 請用 Safari；Windows 及 Android 用 Chrome 即可。</p>
+    </section>
+
+    <footer>
+      <p><a href="mandarin-reader.html">← 返回普通話朗讀</a></p>
+    </footer>
+  </div>
+</body>
+</html>
