@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>普通話朗讀 · Mandarin Reader</title>
+<meta name="description" content="輸入中文，在網頁上即時顯示，並用普通話朗讀出來。 / Type Chinese text, see it displayed instantly, and hear it read aloud in Mandarin.">
+<meta property="og:title" content="普通話朗讀 · Mandarin Reader">
+<meta property="og:description" content="Enter Chinese text, display it, and read it aloud in Mandarin. Runs entirely in your browser.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F5F6;
+    --ink: #14243B;
+    --ink-soft: #45576B;
+    --muted: #778696;
+    --line: #D8DFE4;
+    --accent: #9A5B00;
+    --saffron: #D99A22;
+    --wash: #FBF3E3;
+    --font-en: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --font-ui: "IBM Plex Sans", "PingFang TC", "Microsoft YaHei", sans-serif;
+    --font-sc: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-tc: "Noto Serif TC", "Songti TC", "PingFang TC", serif;
+    --font-num: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .language-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 5px;
+  }
+  .language-bar span:nth-child(1) { background: var(--saffron); }
+  .language-bar span:nth-child(2) { background: var(--ink); }
+
+  .page {
+    width: min(880px, 100%);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 64px);
+  }
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 26px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+  .masthead strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero {
+    padding: clamp(56px, 9vw, 104px) 0 clamp(40px, 6vw, 64px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-tc);
+    font-size: clamp(3rem, 9vw, 5.6rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.06;
+  }
+  .hero .subline {
+    margin: 20px 0 0;
+    font-family: var(--font-en);
+    font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .hero .intro {
+    max-width: 46ch;
+    margin: 22px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+  .hero .intro span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .app-section { padding: clamp(34px, 5vw, 56px) 0 0; }
+
+  .field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+  }
+  .field-label b {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .field-label .hint { color: var(--muted); font-size: 0.78rem; }
+
+  textarea#input {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-tc);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  textarea#input:focus {
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 3px var(--wash);
+  }
+  textarea#input::placeholder { color: var(--muted); opacity: 1; }
+
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .samples button {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .samples button:hover { background: var(--wash); border-color: var(--saffron); color: var(--accent); }
+  .samples-label { color: var(--muted); font-size: 0.78rem; margin-right: 2px; align-self: center; }
+
+  .display-panel {
+    margin-top: 30px;
+    padding: clamp(26px, 5vw, 44px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    min-height: 150px;
+  }
+  .display-panel .display-text {
+    font-family: var(--font-tc);
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .display-panel .display-text.empty {
+    color: var(--muted);
+    font-weight: 400;
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+  }
+  .display-panel .count {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: var(--font-num);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 22px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 24px;
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 160ms ease, transform 120ms ease;
+  }
+  .btn-primary:hover { background: #7c4800; }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-primary svg { width: 16px; height: 16px; }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 11px 20px;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .btn-ghost:hover { background: var(--wash); border-color: var(--saffron); color: var(--accent); }
+
+  .status {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    min-height: 1.2em;
+  }
+  .status.warn { color: var(--accent); }
+
+  footer {
+    margin-top: clamp(56px, 8vw, 96px);
+    padding: 24px 0 40px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="language-bar" aria-hidden="true"><span></span><span></span></div>
+
+  <div class="page">
+    <header class="masthead">
+      <strong>普通話朗讀</strong>
+      <span>Mandarin Reader</span>
+    </header>
+
+    <section class="hero">
+      <h1>普通話朗讀</h1>
+      <p class="subline">中文輸入 · 普通話朗讀</p>
+      <p class="intro">
+        輸入中文，頁面會即時顯示，並可用普通話朗讀出來。
+        <span>Type Chinese text; the page shows it instantly and can read it aloud in Mandarin.</span>
+      </p>
+    </section>
+
+    <section class="app-section" aria-label="輸入與朗讀 / Input and read aloud">
+      <div class="field-label">
+        <b>請輸入中文 / Enter Chinese</b>
+        <span class="hint">請用中文，其他語言不會有普通話效果 / Chinese only — other languages will not read in Mandarin</span>
+      </div>
+      <textarea id="input" placeholder="在此輸入中文…&#10;Type Chinese here…" autocomplete="off" aria-label="請輸入中文 / Enter Chinese"></textarea>
+
+      <div class="samples" id="samples">
+        <span class="samples-label">試試：</span>
+        <button type="button" data-sample="今天天氣很好。">今天天氣很好。</button>
+        <button type="button" data-sample="我喜歡吃雲吞麵。">我喜歡吃雲吞麵。</button>
+        <button type="button" data-sample="請問洗手間在哪裡？">請問洗手間在哪裡？</button>
+        <button type="button" data-sample="謝謝你的幫助。">謝謝你的幫助。</button>
+      </div>
+
+      <div class="display-panel">
+        <div class="display-text empty" id="display">你輸入的中文會顯示在這裡。<br><span style="font-size:0.7em;color:var(--muted)">Your Chinese text will appear here.</span></div>
+        <div class="count" id="count">0 字 / 0 characters</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="speak">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6.2h2.3L8.6 3.3v9.4L5.3 9.8H3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.7 5.9a3 3 0 0 1 0 4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <span id="speak-label">朗讀 / Read aloud</span>
+        </button>
+        <button type="button" class="btn-ghost" id="clear">清除 / Clear</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="status warn" id="platform-note" hidden></p>
+      <p class="status" id="browser-note">macOS 及 iPhone／iPad 用戶請用 Safari 開啟；Windows 及 Android 用 Chrome 即可。</p>
+    </section>
+
+    <footer>
+      <span>普通話朗讀 · Mandarin Reader</span>
+      <span>在你的瀏覽器裡執行 / Runs in your browser</span>
+      <span>需要裝置有普通話語音 / Requires a Mandarin voice on your device</span>
+    </footer>
+  </div>
+
+  <script>
+    const SPEAK_LANG = "zh-CN";
+    const SPEAK_LABEL = "普通話 / Mandarin";
+
+    const input = document.getElementById("input");
+    const display = document.getElementById("display");
+    const countEl = document.getElementById("count");
+    const speakBtn = document.getElementById("speak");
+    const speakLabel = document.getElementById("speak-label");
+    const clearBtn = document.getElementById("clear");
+    const statusEl = document.getElementById("status");
+    const samples = document.getElementById("samples");
+
+    // Only Mandarin is used. Chrome/Firefox need an explicit voice match,
+    // otherwise they may silently fall back to a Cantonese or other voice.
+    function matchMandarinVoice() {
+      const voices = speechSynthesis.getVoices() || [];
+      const norm = value => (value || "").toLowerCase().replace(/_/g, "-");
+      const textOf = voice => ((voice.name || "") + " " + (voice.voiceURI || "")).toLowerCase();
+      const mandarinWords = ["mandarin", "putonghua", "普通話", "普通话", "國語", "国语",
+        "huihui", "yaoyao", "xiaoxiao", "kangkang", "ting-ting", "tingting", "mei-jia"];
+      const cantoneseWords = ["cantonese", "sinji", "sin-ji", "sin ji", "yue", "粵語", "粤语", "廣東話", "广东话"];
+
+      const isCantonese = voice => {
+        const code = norm(voice.lang);
+        return code === "zh-hk" || code.startsWith("zh-hk-") ||
+               code === "zh-yue" || code.startsWith("zh-yue-") ||
+               cantoneseWords.some(word => textOf(voice).includes(word));
+      };
+
+      const mandarin = voices.filter(voice => {
+        if (isCantonese(voice)) return false;
+        const code = norm(voice.lang);
+        return code.startsWith("zh-cn") || code.startsWith("zh-tw") ||
+               code.startsWith("zh-sg") || code.startsWith("zh-hans") || code.startsWith("zh-hant") ||
+               mandarinWords.some(word => textOf(voice).includes(word));
+      });
+
+      // Exclude novelty / character voices (Eddy, Flo, Grandma, Reed…) so the
+      // reading voice sounds like a regular Mandarin speaker.
+      const blocked = ["eddy", "flo", "grandma", "grandpa", "reed", "rocko", "sandy", "shelley",
+        "albert", "bahh", "bells", "boing", "bubbles", "cellos", "fred", "good news", "bad news",
+        "jester", "junior", "organ", "ralph", "superstar", "trinoids", "whisper", "wobble", "zarvox"];
+      const clean = mandarin.filter(voice => !blocked.some(b => textOf(voice).includes(b)));
+      const pool = clean.length ? clean : mandarin;
+
+      // Preferred natural Mandarin voices, best first.
+      const preferred = ["tingting", "ting-ting", "meijia", "mei-jia", "google 普通话", "google 國語",
+        "google 国语", "huihui", "yaoyao", "xiaoxiao", "kangkang", "mandarin"];
+      for (const p of preferred) {
+        const hit = pool.find(voice => textOf(voice).includes(p));
+        if (hit) return hit;
+      }
+
+      // Prefer Mainland Mandarin, then Taiwan, then the rest.
+      const order = ["zh-cn", "zh-hans", "zh-tw", "zh-hant", "zh-sg"];
+      for (const prefix of order) {
+        const hit = pool.find(voice => norm(voice.lang).startsWith(prefix));
+        if (hit) return hit;
+      }
+      return pool[0] || null;
+    }
+
+    let speaking = false;
+    let currentUtterance = null;
+
+    function stopSpeaking() {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "你的瀏覽器不支援語音朗讀。 / Your browser does not support speech synthesis.";
+        statusEl.classList.add("warn");
+        return;
+      }
+      const clean = (text || "").trim();
+      if (!clean) {
+        statusEl.textContent = "請先輸入中文。 / Please enter some Chinese text first.";
+        statusEl.classList.add("warn");
+        return;
+      }
+      statusEl.classList.remove("warn");
+      stopSpeaking();
+      const utterance = new SpeechSynthesisUtterance(clean);
+      currentUtterance = utterance; // keep a reference so Chrome does not drop it
+      const voice = matchMandarinVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice ? voice.lang : SPEAK_LANG;
+      utterance.rate = 0.95;
+      utterance.onstart = () => {
+        speaking = true;
+        speakLabel.textContent = "停止 / Stop";
+        statusEl.textContent = SPEAK_LABEL + " · " + (voice ? voice.name : "default voice");
+      };
+      utterance.onend = () => { speaking = false; speakLabel.textContent = "朗讀 / Read aloud"; };
+      utterance.onerror = () => { speaking = false; speakLabel.textContent = "朗讀 / Read aloud"; };
+      speechSynthesis.speak(utterance);
+    }
+
+    function updateVoiceStatus() {
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "你的瀏覽器不支援語音朗讀。 / Your browser does not support speech synthesis.";
+        statusEl.classList.add("warn");
+        return;
+      }
+      const voice = matchMandarinVoice();
+      if (voice) {
+        statusEl.classList.remove("warn");
+        statusEl.textContent = "已選用語音 / Voice ready: " + voice.name + " (" + (voice.lang || SPEAK_LANG) + ")";
+      } else {
+        statusEl.textContent = "找不到普通話語音，朗讀可能會用其他語音。 / No Mandarin voice found — playback may use another voice.";
+        statusEl.classList.add("warn");
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.getVoices();
+      speechSynthesis.addEventListener("voiceschanged", updateVoiceStatus);
+    }
+
+    function renderDisplay() {
+      const text = input.value;
+      if (text.trim()) {
+        display.classList.remove("empty");
+        display.textContent = text;
+      } else {
+        display.classList.add("empty");
+        display.innerHTML = '你輸入的中文會顯示在這裡。<br><span style="font-size:0.7em;color:var(--muted)">Your Chinese text will appear here.</span>';
+      }
+      const n = Array.from(text).length;
+      countEl.textContent = n + " 字 / " + n + " character" + (n === 1 ? "" : "s");
+    }
+
+    input.addEventListener("input", renderDisplay);
+
+    speakBtn.addEventListener("click", () => {
+      if (speaking) {
+        stopSpeaking();
+        speaking = false;
+        speakLabel.textContent = "朗讀 / Read aloud";
+      } else {
+        speak(input.value);
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      renderDisplay();
+      input.focus();
+      stopSpeaking();
+      speaking = false;
+      speakLabel.textContent = "朗讀 / Read aloud";
+    });
+
+    samples.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-sample]");
+      if (!btn) return;
+      input.value = btn.dataset.sample;
+      renderDisplay();
+      speak(input.value);
+    });
+
+    updateVoiceStatus();
+    renderDisplay();
+
+    // Chrome on macOS can ignore the requested Chinese voice and always use the
+    // system default Chinese voice (often Cantonese). Point users to Safari.
+    (function () {
+      const ua = navigator.userAgent;
+      const isMac = /Macintosh/.test(ua);
+      const isChrome = /Chrome\//.test(ua) && !/Edg\//.test(ua) && !/OPR\//.test(ua);
+      if (isMac && isChrome) {
+        const note = document.getElementById("platform-note");
+        note.hidden = false;
+        note.textContent = "提示：macOS 上的 Chrome 可能只用粵語聲讀中文。如聽到粵語，請改用 Safari 開啟本頁。 / On macOS, Chrome may read Chinese only with the Cantonese voice — please open this page in Safari.";
+      }
+    })();
+  </script>
+</body>
+</html>
