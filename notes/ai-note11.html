@@ -392,18 +392,18 @@ print(results)</code></pre>
   <h2>Running it on your own computer</h2>
   <p>
     <a href="downloads/Folder-AI-RAG-webpage.zip" download>Download the zip file</a> and unzip it to
-    a folder. The zip holds the program, a <code>requirements.txt</code> list, and an empty
-    <code>.env</code> file. Open the folder in Visual Studio Code, then type these four lines in
-    the terminal:
+    a folder. The zip holds the program and a <code>pyproject.toml</code> project file, plus an empty
+    <code>.env</code> file. There is no <code>requirements.txt</code>: the dependencies live in
+    <code>pyproject.toml</code>. Open the folder in Visual Studio Code, then type these three lines in
+    the terminal, one at a time:
   </p>
-  <pre class="code-block"><code>uv python pin 3.12.10
-uv init
-uv add -r requirements.txt
-uv run rag_webpage_01.py</code></pre>
+  <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+  <pre class="code-block"><code>uv sync</code></pre>
+  <pre class="code-block"><code>uv run rag_webpage_01.py</code></pre>
   <p>
-    <code>uv init</code> creates the project file, <code>pyproject.toml</code>, and
-    <code>uv add -r requirements.txt</code> reads the package list and installs each package into
-    the project. The first run also downloads the embedding model, so it takes longer than the rest.
+    <code>uv sync</code> reads <code>pyproject.toml</code> and installs every dependency listed there
+    into a local virtual environment (<code>.venv</code>). The first run also downloads the embedding
+    model, so it takes longer than the rest.
   </p>
   <p>
     Before the program will run, put your DeepSeek key into <code>.env</code>. The file is already

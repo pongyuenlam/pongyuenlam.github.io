@@ -366,18 +366,17 @@ print(results)</code></pre>
   <h2>在自己的電腦上執行</h2>
   <p>
     <a href="/notes/downloads/Folder-AI-RAG-webpage.zip" download>下載 zip 檔案</a>並解壓到
-    一個資料夾。這個 zip 包含程式、一份 <code>requirements.txt</code> 清單，以及一個
-    空的 <code>.env</code> 檔案。在 Visual Studio Code 中開啟資料夾，然後在終端機
-    輸入以下四行：
+    一個資料夾。這個 zip 包含程式、一份 <code>pyproject.toml</code> 專案檔案，以及一個
+    空的 <code>.env</code> 檔案；不再有 <code>requirements.txt</code>，相依套件都寫在
+    <code>pyproject.toml</code> 裡。在 Visual Studio Code 中開啟資料夾，然後在終端機
+    逐行輸入以下三行：
   </p>
-  <pre class="code-block"><code>uv python pin 3.12.10
-uv init
-uv add -r requirements.txt
-uv run rag_webpage_01.py</code></pre>
+  <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+  <pre class="code-block"><code>uv sync</code></pre>
+  <pre class="code-block"><code>uv run rag_webpage_01.py</code></pre>
   <p>
-    <code>uv init</code> 建立專案檔案 <code>pyproject.toml</code>，
-    <code>uv add -r requirements.txt</code> 讀取套件清單並把每個套件安裝到專案中。
-    第一次執行還會下載嵌入模型，所以會比其他次數花更長時間。
+    <code>uv sync</code> 讀取 <code>pyproject.toml</code>，把列出的每個相依套件安裝到本機的
+    虛擬環境（<code>.venv</code>）中。第一次執行還會下載嵌入模型，所以會比其他次數花更長時間。
   </p>
   <p>
     程式執行之前，要把你的 DeepSeek 金鑰放進 <code>.env</code>。檔案已經存在，

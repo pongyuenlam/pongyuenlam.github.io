@@ -366,18 +366,17 @@ print(results)</code></pre>
   <h2>在自己的电脑上运行</h2>
   <p>
     <a href="/notes/downloads/Folder-AI-RAG-webpage.zip" download>下载 zip 文件</a>并解压到
-    一个文件夹。这个 zip 包含程序、一份 <code>requirements.txt</code> 列表，以及一个
-    空的 <code>.env</code> 文件。在 Visual Studio Code 中打开文件夹，然后在终端
-    输入以下四行：
+    一个文件夹。这个 zip 包含程序、一份 <code>pyproject.toml</code> 项目文件，以及一个
+    空的 <code>.env</code> 文件；不再有 <code>requirements.txt</code>，依赖包都写在
+    <code>pyproject.toml</code> 里。在 Visual Studio Code 中打开文件夹，然后在终端
+    逐行输入以下三行：
   </p>
-  <pre class="code-block"><code>uv python pin 3.12.10
-uv init
-uv add -r requirements.txt
-uv run rag_webpage_01.py</code></pre>
+  <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+  <pre class="code-block"><code>uv sync</code></pre>
+  <pre class="code-block"><code>uv run rag_webpage_01.py</code></pre>
   <p>
-    <code>uv init</code> 创建项目文件 <code>pyproject.toml</code>，
-    <code>uv add -r requirements.txt</code> 读取软件包列表并把每个软件包安装到项目中。
-    第一次运行还会下载嵌入模型，所以会比其他次花更长时间。
+    <code>uv sync</code> 读取 <code>pyproject.toml</code>，把列出的每个依赖包安装到本机的
+    虚拟环境（<code>.venv</code>）中。第一次运行还会下载嵌入模型，所以会比其他次花更长时间。
   </p>
   <p>
     程序运行之前，要把你的 DeepSeek 密钥放进 <code>.env</code>。文件已经存在，
