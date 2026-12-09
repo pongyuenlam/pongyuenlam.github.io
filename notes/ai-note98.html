@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VWT5M8VSD6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-VWT5M8VSD6');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to measure sentence similarity? (version 5) | Howard Lam, PhD</title>
+<meta name="description" content="Two sentences that mean nearly the same thing — 'How old are you?' and 'What is your age?' score 0.76 under all-MiniLM-L6-v2.">
+<link rel="canonical" href="https://pongyuenlam.github.io/notes/ai-note98.html">
+<link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note98.html">
+<link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note98.html">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to measure sentence similarity? (version 5)">
+<meta property="og:description" content="Two sentences that mean nearly the same thing — 'How old are you?' and 'What is your age?' score 0.76 under all-MiniLM-L6-v2.">
+<meta property="og:url" content="https://pongyuenlam.github.io/notes/ai-note98.html">
+<meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
+<meta property="og:image:width" content="495">
+<meta property="og:image:height" content="495">
+<meta property="og:image:alt" content="Howard Lam, PhD">
+
+<link rel="stylesheet" href="/css/style.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How to measure sentence similarity? (version 5)",
+  "description": "Two sentences that mean nearly the same thing — 'How old are you?' and 'What is your age?' score 0.76 under all-MiniLM-L6-v2.",
+  "author": {
+    "@type": "Person",
+    "name": "Howard Pong Yuen Lam"
+  },
+  "datePublished": "2026-12-09",
+  "dateModified": "2026-12-09",
+  "mainEntityOfPage": "https://pongyuenlam.github.io/notes/ai-note98.html"
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-name" href="/">Howard Lam, PhD</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/biography.html">Biography</a></li>
+        <li><a href="/research.html">Research</a></li>
+        <li><a href="/cases.html">Cases</a></li>
+        <li><a href="/books.html">Books</a></li>
+        <li><a href="/ai-programs.html">AI Notes</a></li>
+        <li><a href="/applications.html">Applications</a></li>
+        <li><a href="/links/">Links</a></li>
+        <li><a href="/glossary/">Glossary</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>How to measure sentence similarity? (version 5)</h1>
+  <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 9, 2026 &middot; 3 min read</p>
+
+  <p>
+    This is version 5 — two sentences that mean nearly the same thing.
+  </p>
+
+  <h2>The program</h2>
+  <p>
+    Save this as <code>cos_similarity05.py</code>.
+  </p>
+  <pre class="code-block"><code>from sentence_transformers import SentenceTransformer
+import numpy as np
+def cosine_similarity(A, B):
+    dot_product = np.dot(A, B)
+    distanceA = np.linalg.norm(A)
+    distanceB = np.linalg.norm(B)
+    return dot_product/(distanceA*distanceB)
+
+model = SentenceTransformer('all-MiniLM-L6-v2')
+sentence1 = "How old are you?"
+sentence2 = "What is your age?"
+embeddings = model.encode([sentence1, sentence2])
+similarity = cosine_similarity(embeddings[0], embeddings[1])
+print(f"Cosine similarity between '{sentence1}' and '{sentence2}': {similarity:.2f}")
+
+
+
+</code></pre>
+
+  <h2>How it works, line by line</h2>
+  <p><strong>Same imports, same <code>cosine_similarity</code> function, same model — only the sentences changed.</strong></p>
+  <pre class="code-block no-copy"><code>model = SentenceTransformer('all-MiniLM-L6-v2')
+sentence1 = "How old are you?"
+sentence2 = "What is your age?"</code></pre>
+  <p>
+    Different wording, same meaning. The model sees these as similar (<strong>0.76</strong>), even
+    though they share only one word (<code>are</code>).
+  </p>
+
+  <p><strong>Lines 12–14 &mdash; Encode, cosine, print (same as v4).</strong></p>
+  <pre class="code-block no-copy"><code>embeddings = model.encode([sentence1, sentence2])
+similarity = cosine_similarity(embeddings[0], embeddings[1])
+print(f"Cosine similarity between '{sentence1}' and '{sentence2}': {similarity:.2f}")</code></pre>
+
+  <h2>Run it</h2>
+  <p>
+    <a href="downloads/Folder-AI-Cosine-Similarity-V05.zip" download>Download the zip file</a>
+    and unzip it to a folder. The zip holds <code>cos_similarity05.py</code> and a
+    <code>pyproject.toml</code> with the required dependencies. Inside the folder:
+  </p>
+  <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+  <pre class="code-block"><code>uv sync</code></pre>
+  <pre class="code-block"><code>uv run cos_similarity05.py</code></pre>
+  <p>
+    Expected output:
+  </p>
+  <pre class="code-block no-copy"><code>Cosine similarity between 'How old are you?' and 'What is your age?': 0.76</code></pre>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>&copy; 2026 Howard Pong Yuen LAM, PhD</p>
+    <ul>
+      <li><a href="mailto:pongyuenlam@gmail.com">Email</a></li>
+      <li><a href="https://github.com/pongyuenlam">GitHub</a></li>
+      <li><a href="https://scholar.google.com/citations?user=zYs5orEAAAAJ&hl=en">Google Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-8226-2252">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/lampongyuen/">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+document.querySelectorAll('pre.code-block:not(.no-copy)').forEach(function (block) {
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn';
+  btn.innerHTML = copyIcon;
+  btn.setAttribute('aria-label', 'Copy code to clipboard');
+  btn.addEventListener('click', function () {
+    var code = block.querySelector('code');
+    var text = code ? code.innerText : block.innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = checkIcon;
+      btn.classList.add('copied');
+      btn.setAttribute('aria-label', 'Copied to clipboard');
+      setTimeout(function () {
+        btn.innerHTML = copyIcon;
+        btn.classList.remove('copied');
+        btn.setAttribute('aria-label', 'Copy code to clipboard');
+      }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
+</body>
+</html>

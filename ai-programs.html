@@ -84,6 +84,60 @@
   <noscript><p class="meta">Filtering needs JavaScript. All notes are listed below.</p></noscript>
 
   <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note103.html">How to measure sentence similarity? (version 10)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 4 min read</p>
+    <p>Find the best-matching sentence in a corpus — compute scores for all candidates, rank them, and pick the top one if its score exceeds 0.5 (the retrieval step of RAG).</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note102.html">How to measure sentence similarity? (version 9)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>Three candidate sentences + one question — encode both, inspect embedding shapes and norms without doing the ranking yet.</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note101.html">How to measure sentence similarity? (version 8)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>BAAI/bge-m3 on Chinese sentences — '你的年龄是?' and '你的岁数是?' score 0.98.</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note100.html">How to measure sentence similarity? (version 7)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>Switch the model to BAAI/bge-m3 — same 'How old are you?' / 'What is your age?' pair, now scoring 0.96 (better, more multilingual model).</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note99.html">How to measure sentence similarity? (version 6)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>Two sentences that share many words but mean different things — 'Where are you from?' and 'Where are you going?' score only 0.48.</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note98.html">How to measure sentence similarity? (version 5)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>Two sentences that mean nearly the same thing — 'How old are you?' and 'What is your age?' score 0.76 under all-MiniLM-L6-v2.</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note97.html">How to measure sentence similarity? (version 4)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>First real sentences — load a pre-trained model from sentence-transformers, encode 'Apple iPhone' and 'Apple', and compute their similarity score.</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note96.html">How to measure sentence similarity? (version 3)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>Replace hand-written arithmetic inside the cosine_similarity function with NumPy's np.dot and np.linalg.norm — same result, shorter code.</p>
+  </div>
+
+  <div class="card" data-track="nlp">
+    <h3><a href="notes/ai-note95.html">How to measure sentence similarity? (version 2)</a></h3>
+    <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
+    <p>A reusable cosine_similarity(A, B) function in NumPy — same calculation as version 1, now easy to call for any two 2D vectors.</p>
+  </div>
+
+  <div class="card" data-track="nlp">
     <h3><a href="notes/ai-note94.html">How to measure sentence similarity? (version 1)</a></h3>
     <p class="meta">Howard Pong Yuen Lam &middot; December 9, 2026 &middot; 3 min read</p>
     <p>Start with the basics: cosine similarity between two 2D vectors, by hand — no models, no files. Just two vectors and arithmetic.</p>
