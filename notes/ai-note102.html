@@ -140,43 +140,9 @@ print(question_embedding.shape)    # (1024,)</code></pre>
     and unzip it to a folder. The zip holds <code>cos_similarity09.py</code> and a
     <code>pyproject.toml</code> with the required dependencies. Inside the folder:
   </p>
-  <pre class="code-block"><code>from sentence_transformers import SentenceTransformer
-import numpy as np
-model = SentenceTransformer('BAAI/bge-m3')
-sentences=["I love to eat apple", "Apple designs iPhone", "Both Apple and Orange are fruits"]
-user_question = "Which company designs iPhone?"
-sentence_embeddings = model.encode(sentences)
-question_embedding = model.encode(user_question)
-print(sentence_embeddings.shape)
-print(question_embedding.shape)
-print(np.linalg.norm(sentence_embeddings, axis=1))
-
-</code></pre>
-  <pre class="code-block"><code>from sentence_transformers import SentenceTransformer
-import numpy as np
-model = SentenceTransformer('BAAI/bge-m3')
-sentences=["I love to eat apple", "Apple designs iPhone", "Both Apple and Orange are fruits"]
-user_question = "Which company designs iPhone?"
-sentence_embeddings = model.encode(sentences)
-question_embedding = model.encode(user_question)
-print(sentence_embeddings.shape)
-print(question_embedding.shape)
-print(np.linalg.norm(sentence_embeddings, axis=1))
-
-</code></pre>
-  <pre class="code-block"><code>from sentence_transformers import SentenceTransformer
-import numpy as np
-model = SentenceTransformer('BAAI/bge-m3')
-sentences=["I love to eat apple", "Apple designs iPhone", "Both Apple and Orange are fruits"]
-user_question = "Which company designs iPhone?"
-sentence_embeddings = model.encode(sentences)
-question_embedding = model.encode(user_question)
-print(sentence_embeddings.shape)
-print(question_embedding.shape)
-print(np.linalg.norm(sentence_embeddings, axis=1))
-
-</code></pre>
-  <p>
+  <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+  <pre class="code-block"><code>uv sync</code></pre>
+  <pre class="code-block"><code>uv run cos_similarity09.py</code></pre>  <p>
     Expected output:
   </p>
   <pre class="code-block no-copy"><code>(3, 1024)
