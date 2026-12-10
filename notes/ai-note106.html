@@ -87,7 +87,7 @@ He was EMBA Programme Director and Associate Professor of Practice in Marketing 
 Before joining academia, he held senior roles at Procter &amp; Gamble, McDonald's, and Coca-Cola, where he created the Minute Maid juice drink with pulp and won a worldwide Best New Product Award.
 He also shares free AI videos on Chinese social media platforms, which have reached over 100,000 views.</code></pre>
   <p>
-    The source file is called <code>sentences-webpage.txt</code> and holds the original sentences
+    The source file is called <code>sentences-source.txt</code> and holds the original sentences
     from the webpage. In the example below, those are the sentences of
     <a href="/biography.html">this site's biography page</a>:
   </p>
@@ -185,8 +185,8 @@ model = SentenceTransformer('BAAI/bge-m3')
 with open('sentences-summary.txt', 'r', encoding='utf-8') as f:
     summary_sentences = [line.strip() for line in f.readlines() if line.strip()]
 
-# Read all sentences from sentences-webpage.txt
-with open('sentences-webpage.txt', 'r', encoding='utf-8') as f:
+# Read all sentences from sentences-source.txt
+with open('sentences-source.txt', 'r', encoding='utf-8') as f:
     webpage_sentences = [line.strip() for line in f.readlines() if line.strip()]
 
 # Encode all sentences
