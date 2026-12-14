@@ -11,16 +11,16 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How to build a 3-tool supervisor workflow for court judgment report? | Howard Lam, PhD</title>
-<meta name="description" content="One supervisor agent runs three tools one after another in a fixed order, turning a Hong Kong court judgment PDF into a structured Word report.">
+<title>How to obtain a summary report from a court judgment PDF file without risk of hallucination? | Howard Lam, PhD</title>
+<meta name="description" content="How AI select (not generate) sentences from a court judgment PDF, slot them into five sections, and produce a Word summary report with zero hallucination risk.">
 <link rel="canonical" href="https://pongyuenlam.github.io/notes/ai-note107.html">
 <link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note107.html">
 <link rel="alternate" hreflang="zh-Hant" href="https://pongyuenlam.github.io/zh-HK/notes/ai-note107.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note107.html">
 <link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note107.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How to build a 3-tool supervisor workflow for court judgment report?">
-<meta property="og:description" content="One supervisor agent runs three tools one after another in a fixed order, turning a Hong Kong court judgment PDF into a structured Word report.">
+<meta property="og:title" content="How to obtain a summary report from a court judgment PDF file without risk of hallucination?">
+<meta property="og:description" content="How AI select (not generate) sentences from a court judgment PDF, slot them into five sections, and produce a Word summary report with zero hallucination risk.">
 <meta property="og:url" content="https://pongyuenlam.github.io/notes/ai-note107.html">
 <meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
 <meta property="og:image:width" content="495">
@@ -31,8 +31,8 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "How to build a 3-tool supervisor workflow for court judgment report?",
-  "description": "One supervisor agent runs three tools one after another in a fixed order, turning a Hong Kong court judgment PDF into a structured Word report.",
+  "headline": "How to obtain a summary report from a court judgment PDF file without risk of hallucination?",
+  "description": "How AI select (not generate) sentences from a court judgment PDF, slot them into five sections, and produce a Word summary report with zero hallucination risk.",
   "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
   "datePublished": "2026-12-14",
   "dateModified": "2026-12-14",
@@ -61,20 +61,38 @@
 </header>
 
 <main>
-  <h1>How to build a 3-tool supervisor workflow for court judgment report?</h1>
+  <h1>How to obtain a summary report from a court judgment PDF file without risk of hallucination?</h1>
   <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 14, 2026 &middot; 6 min read</p>
 
   <p>
-    One supervisor agent is handed three tools &mdash; and two of those tools are
-    agents themselves. Ask it to turn a Hong Kong court judgment PDF into a
-    structured Word report, and the supervisor runs the pipeline in one fixed
-    order given in its system prompt: extract every line with its page number
-    and margin letter, ask the second tool to select sentences into five
-    sections (Background, Facts, Issues, Decision, Implications), ask the third
-    tool to clean the labels and join the sentences into paragraphs, then write
-    the Word document. The order is explicit in the supervisor's system prompt;
-    it cannot skip or reorder tools, but it still chooses the arguments each
-    tool receives and how tool output gets passed forward.
+    If we ask AI to "generate" a summary report, it may produce sentences that
+    mean the same as an original sentence in the judgment PDF &mdash; using
+    different wording. We then have two choices: manually read every sentence
+    in the summary report to verify it is accurate, or simply trust that the AI
+    will not hallucinate too much. This AI note proposes a completely different
+    approach.
+  </p>
+
+  <p>
+    <strong>First,</strong> we use Python code to extract the judgment PDF line
+    by line, producing <code>case-sentences.txt</code>, where each sentence keeps
+    its page number and line number.
+  </p>
+
+  <p>
+    <strong>Second,</strong> we ask the AI to <em>select</em> sentences, not to
+    generate them &mdash; and not to create any new wording at all. The AI slots
+    sentences <em>word for word</em> into five Markdown sections &mdash;
+    Background, Facts, Issues, Decision, Implications &mdash; and saves the
+    result as <code>case-sentences.md</code>. At this stage a human can review
+    the file, move sentences between sections as needed, but should not change
+    any sentence text.
+  </p>
+
+  <p>
+    <strong>Finally,</strong> we read <code>case-sentences.md</code>, strip out
+    each sentence's page and line numbers, and join consecutive sentences into
+    paragraphs to produce <code>report.docx</code>.
   </p>
 
   <h2>A supervisor with three tools</h2>
