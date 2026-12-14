@@ -365,6 +365,18 @@
   </div>
 
   <div class="card" data-track="agent" data-sub="react">
+    <h3><a href="/zh-CN/notes/ai-note108.html">如何核对 AI 生成的报告中的每句话都确实来自原始文档？</a></h3>
+    <p class="meta">林邦源 &middot; 2026年12月14日 &middot; 阅读时间约 5 分钟</p>
+    <p>读取 report.docx 每句，用 BAAI/bge-m3 embedding 找它在原始 case-sentences.txt 中最相近的句子，显示两者的 cosine similarity 分数。</p>
+  </div>
+
+  <div class="card" data-track="agent" data-sub="react">
+    <h3><a href="/zh-CN/notes/ai-note107.html">如何在无幻觉风险的情况下，从法庭判决 PDF 档案取得摘要报告？</a></h3>
+    <p class="meta">林邦源 &middot; 2026年12月14日 &middot; 阅读时间约 6 分钟</p>
+    <p>一个监管者搭配三个工具——纯 Python PDF 抽词器、只逐字挑选句子的 LLM 选择器、移除标签的清理器——把任何香港判决书转成完全没有幻觉风险的 Word 报告。</p>
+  </div>
+
+  <div class="card" data-track="agent" data-sub="react">
     <h3><a href="/zh-CN/notes/ai-note46.html">多个 AI 代理如何在主管之下运作（ReAct，版本 10）？</a></h3>
     <p class="meta">林邦源 &middot; 2026年11月9日 &middot; 阅读时间约 5 分钟</p>
     <p>一个主管代理，手上三个工具 —— 读取网页、翻译、改写成粤语 —— 而其中两个工具本身就是代理。代码从不固定顺序；主管自己规划，并把计划打印出来让你核对。</p>

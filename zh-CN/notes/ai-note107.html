@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VWT5M8VSD6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-VWT5M8VSD6');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如何在无幻觉风险的情况下，从法庭判决 PDF 文件取得摘要报告？ | 林邦源博士</title>
+<meta name="description" content="说明 AI 如何从法庭判决 PDF 中挑选（而非生成）句子，放入五个段落，产生一个完全没有幻觉风险的 Word 摘要报告。">
+<link rel="canonical" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note107.html">
+<link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note107.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://pongyuenlam.github.io/zh-HK/notes/ai-note107.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note107.html">
+<link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note107.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="如何在无幻觉风险的情况下，从法庭判决 PDF 文件取得摘要报告？">
+<meta property="og:description" content="说明 AI 如何从法庭判决 PDF 中挑选（而非生成）句子，放入五个段落，产生一个完全没有幻觉风险的 Word 摘要报告。">
+<meta property="og:url" content="https://pongyuenlam.github.io/zh-CN/notes/ai-note107.html">
+<meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
+<meta property="og:image:width" content="495">
+<meta property="og:image:height" content="495">
+<meta property="og:image:alt" content="林邦源博士">
+<link rel="stylesheet" href="/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "如何在无幻觉风险的情况下，从法庭判决 PDF 文件取得摘要报告？",
+  "description": "说明 AI 如何从法庭判决 PDF 中挑选（而非生成）句子，放入五个段落，产生一个完全没有幻觉风险的 Word 摘要报告。",
+  "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "mainEntityOfPage": "https://pongyuenlam.github.io/zh-CN/notes/ai-note107.html"
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-name" href="/">林邦源博士</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="/">首页</a></li>
+        <li><a href="/biography.html">个人简介</a></li>
+        <li><a href="/research.html">研究</a></li>
+        <li><a href="/cases.html">案例</a></li>
+        <li><a href="/books.html">书籍</a></li>
+        <li><a href="/zh-CN/ai-programs.html">AI 笔记</a></li>
+        <li><a href="/zh-CN/applications.html">应用程序</a></li>
+        <li><a href="/links/">链接</a></li>
+        <li><a href="/glossary/">词汇表</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>如何在无幻觉风险的情况下，从法庭判决 PDF 文件取得摘要报告？</h1>
+  <p class="paper-meta">林邦源 &middot; AI 笔记 &middot; 2026年12月14日 &middot; 约 6 分钟阅读</p>
+  <p class="lang-switcher">
+    <a href="/notes/ai-note107.html">English</a>
+    <a href="/zh-HK/notes/ai-note107.html">繁体中文</a>
+    <span class="current">简体中文</span>
+  </p>
+
+  <p>
+    如果我们请 AI「生成」一份摘要报告，它可能用不同的措辞写出与判决 PDF 原文意思相近的句子。我们只有两个选择：逐句人工阅读摘要报告以核对准确性，或者干脆相信 AI 不会太严重地产生幻觉。这篇 AI 笔记提出一种完全不同的做法。
+  </p>
+
+  <p>
+    <strong>第一步，</strong>我们用 Python 代码把判决 PDF 逐行抽出，产生 <code>case-sentences.txt</code>，每句都保留页码和行号。
+  </p>
+
+  <p>
+    <strong>第二步，</strong>我们请 AI <em>挑选</em>句子，而不是生成句子——而且完全不准创造任何新措辞。AI 把句子<em>逐字原样</em>放入五个 Markdown 段落：Background（背景）、Facts（事实）、Issues（争议点）、Decision（裁决）、Implications（含义），然后存成 <code>case-sentences.md</code>。这个阶段可以让人先阅读文件、在段落之间调动句子，但不应修改任何句子本身。
+  </p>
+
+  <p>
+    <strong>最后一步，</strong>我们读取 <code>case-sentences.md</code>，移除每句的页码和行号，把相邻的句子合并成段落，产生 <code>report.docx</code>。
+  </p>
+
+  <h2>一名监管者搭配三个工具</h2>
+  <ul>
+    <li>
+      <strong><code>pdf_to_txt</code></strong> &mdash; 纯 Python，用 <code>pdfplumber</code>。读取 <code>case.pdf</code> 每一页的每个字，把字组成行，识别法院文件用的 A&ndash;V 边缘字母，然后一行一句存成 <code>page-1-D: sentence here</code>。
+    </li>
+    <li>
+      <strong><code>txt_to_md</code></strong> &mdash; 一个 LLM 工作代理，包装成工具。读取整个 <code>case-sentences.txt</code> 后<em>挑选</em>句子放入五个 Markdown 段落。它不得生成任何新字。
+    </li>
+    <li>
+      <strong><code>md_to_docx</code></strong> &mdash; 另一个 LLM 工作代理，加上 <code>python-docx</code>。移除每个 <code>page-1-D:</code> 标签，把相邻的句子合并成段落，写入 <code>report.docx</code>。同样：不准加新字。
+    </li>
+  </ul>
+
+  <h2>共用的模型、常量与辅助函数</h2>
+  <pre class="code-block"><code>PDF_PATH = "case.pdf"
+TXT_PATH = "case-sentences.txt"
+MD_PATH = "case-sentences.md"
+DOCX_PATH = "report.docx"
+
+my_model = ChatOpenAI(
+    model="deepseek-flash",
+    api_key=os.environ.get("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com",
+)
+
+def ask_agent(agent, message):
+    """Give a worker agent its input and return its final reply."""
+    result = agent.invoke({"messages": [{"role": "user", "content": message}]})
+    return result["messages"][-1].content</code></pre>
+  <p>
+    每个工作代理都用同一个 <code>my_model</code>：来自 <code>api.deepseek.com</code> 的 <code>deepseek-flash</code>，密钥从 <code>DEEPSEEK_API_KEY</code> 环境变量读取。<code>ask_agent</code> 把那四行调用模式包成一个辅助函数：建立只有一则消息的对话、调用代理、传回最后那则消息的纯文字。
+  </p>
+
+  <h2>工具 1 &mdash; pdf_to_txt，纯 Python</h2>
+  <pre class="code-block"><code>LINE_NUMBERS = "ABCDEFGHIJKLMNOPQRSTUV"
+LEFT_MARGIN_X1 = 60
+RIGHT_MARGIN_X0 = 530
+LINE_Y_TOLERANCE = 4
+
+def _is_line_number(word):
+    return (
+        len(word["text"]) == 1
+        and word["text"] in LINE_NUMBERS
+        and (word["x1"] <= LEFT_MARGIN_X1 or word["x0"] >= RIGHT_MARGIN_X0)
+    )
+
+def _group_lines(words):
+    lines = []
+    for word in sorted(words, key=lambda w: (w["top"], w["x0"])):
+        if lines and abs(word["top"] - lines[-1]["top"]) <= LINE_Y_TOLERANCE:
+            lines[-1]["words"].append(word)
+            lines[-1]["bottom"] = max(lines[-1]["bottom"], word["bottom"])
+        else:
+            lines.append({"top": word["top"], "bottom": word["bottom"], "words": [word]})
+    return lines
+
+@tool
+def pdf_to_txt(pdf_path: str = PDF_PATH, output_path: str = TXT_PATH) -> str:
+    """Read a PDF file and save each text line with its page number and margin
+    line letter to a plain text file."""
+    output = []
+    with pdfplumber.open(pdf_path) as pdf:
+        for page_number, page in enumerate(pdf.pages, start=1):
+            words = page.extract_words()
+            markers = sorted((w["top"], w["text"]) for w in words if _is_line_number(w))
+            body_words = [w for w in words if not _is_line_number(w)]
+            for line in _group_lines(body_words):
+                text = " ".join(w["text"] for w in line["words"]).strip()
+                if not any(ch.isalpha() for ch in text):
+                    continue
+                number = _line_number_for(line["bottom"], markers)
+                output.append(f"page-{page_number}-{number}: {text}")
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(output) + "\n")
+    return f"Saved {len(output)} sentences to {output_path}"</code></pre>
+  <p>
+    装饰器之前有三个辅助函数，完成整个 PDF 工作。<code>_is_line_number</code> 找出法院文件每页左/右边缘单独印出的大写字母（<code>A</code> 至 <code>V</code>）；<code>_group_lines</code> 把垂直位置相差不超过四像素的字堆成同一行。主体部分遍历每一页、把字组成行、丢掉纯数字行、为剩下的每句标上页码和边缘字母。
+  </p>
+
+  <h2>工具 2 &mdash; txt_to_md，包装成工具的工作代理</h2>
+  <pre class="code-block"><code>@tool
+def txt_to_md(txt_path: str = TXT_PATH, md_path: str = MD_PATH) -> str:
+    """Read case-sentences.txt and prepare a structured Markdown report with
+    the 5 headings Background, Facts, Issues, Decision, Implications. Only
+    select sentences — do not generate any new words."""
+    with open(txt_path, "r", encoding="utf-8") as f:
+        sentences = f.read().strip()
+    reporter = create_agent(
+        model=my_model,
+        tools=[],
+        system_prompt="You are a legal report writer.\n"
+            "Read the case-sentences.txt file about a Hong Kong court judgment.\n"
+            "Prepare a Markdown report with headings:\n"
+            "  # Case Report (Summary)\n"
+            "  ## Background\n  ## Facts\n  ## Issues\n  ## Decision\n  ## Implications\n"
+            "Rules:\n"
+            "1. Do NOT generate any new word.\n"
+            "2. Select sentences from the txt file and put them under the headings.\n"
+            "3. Keep each sentence exactly as it is, with its page-letter label.\n"
+            "4. Do NOT have to keep the order.\n"
+            "5. Do NOT have to keep all sentences.\n"
+            "Reply with ONLY the Markdown report.",
+    )
+    report = ask_agent(reporter, sentences)
+    with open(md_path, "w", encoding="utf-8") as f:
+        f.write(report.strip() + "\n")
+    return f"Saved Markdown report to {md_path}"</code></pre>
+  <p>
+    结构上这是「工具里面有代理」。外层是 <code>txt_to_md</code>，一个用 <code>@tool</code> 装饰的普通 Python 函数，让监管者像调用其他工具一样调用它。函数内部用 <code>create_agent(model=my_model, tools=[])</code> 建立一个新的内层代理——它的全部工作都写在 system prompt 里面，列了五条编号规则。这个内层代理是挑选者，不是写作者：它从 txt 文件里捡句子、放入五个 Markdown 标题下，逐字保留页码标签，绝不捏造任何内容。
+  </p>
+
+  <h2>工具 3 &mdash; md_to_docx，清理代理加上 python-docx</h2>
+  <pre class="code-block"><code>def _write_docx(structured_text, docx_path):
+    """Parse LLM output (headings + blank-line-separated paragraphs) and write
+    a Word document."""
+    doc = Document()
+    for raw_line in structured_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("# "):
+            doc.add_heading(line[2:].strip(), level=1)
+        elif line.startswith("## "):
+            doc.add_heading(line[3:].strip(), level=2)
+        elif line.startswith("### "):
+            doc.add_heading(line[4:].strip(), level=3)
+        else:
+            doc.add_paragraph(line)
+    doc.save(docx_path)
+
+@tool
+def md_to_docx(md_path: str = MD_PATH, docx_path: str = DOCX_PATH) -> str:
+    """Read case-sentences.md, strip page/line labels, join consecutive
+    sentences into paragraphs, and write report.docx."""
+    with open(md_path, "r", encoding="utf-8") as f:
+        report = f.read().strip()
+    cleaner = create_agent(
+        model=my_model,
+        tools=[],
+        system_prompt="You are a document formatter.\n"
+            "1. Remove all page and line labels (e.g. 'page-1-B: ').\n"
+            "2. Join consecutive sentences that belong together into ONE paragraph.\n"
+            "3. Do NOT add any new words — no hallucinating.\n"
+            "Keep the section headings exactly as they are. Separate paragraphs\n"
+            "with a blank line. No bullet lists, no numbers.\n"
+            "Reply with ONLY the cleaned text.",
+    )
+    cleaned = ask_agent(cleaner, report)
+    _write_docx(cleaned, docx_path)
+    return f"Saved Word report to {docx_path}"</code></pre>
+  <p>
+    清理工作代理只遵循三条规则：移除每个 <code>page-1-B:</code> 标签、把相邻句子合成段落、绝不捏造。它的输出是纯文字；<code>_write_docx</code> 再逐行走线，把每个 Markdown 标题转成 Word 的标题层级，写入每个段落。同样：不准加新字。
+  </p>
+
+  <h2>监管者把三者串起来</h2>
+  <pre class="code-block"><code>supervisor = create_agent(
+    model=my_model,
+    tools=[pdf_to_txt, txt_to_md, md_to_docx],
+    system_prompt="You are a supervisor managing a team of three tools.\n"
+        "Call them in this EXACT order:\n"
+        "  1. pdf_to_txt\n"
+        "  2. txt_to_md\n"
+        "  3. md_to_docx\n"
+        "Do not skip or reorder. When you pass one tool's output to\n"
+        "the next tool, pass ALL of it exactly as it is — do not\n"
+        "shorten or change it. At the end, reply with a short\n"
+        "confirmation mentioning the file(s) that were produced.",
+)
+
+request = (
+    f"Read {PDF_PATH}, save every sentence with its page number and line letter "
+    f"to {TXT_PATH}, then prepare a structured Markdown report and save it as {MD_PATH}, "
+    f"then produce a Word document saved as {DOCX_PATH}."
+)
+result = supervisor.invoke({"messages": [{"role": "user", "content": request}]})</code></pre>
+  <p>
+    监管者本身就是一个代理——同样的 <code>create_agent</code> 调用，只是这次挂上了三个真正的工具。关键在 system prompt：我们把三个工具编号，写明<em>必须依照顺序——不准跳过或调换</em>。这就是让管线可重复的原因。监管者在每次调用内仍然有自主空间——它自己选参数、决定把某个工具的输出转多少给下一个——但顺序本身是锁死的。
+  </p>
+
+  <h2>会输出什么</h2>
+  <pre class="code-block no-copy"><code>########## SUPERVISOR's plan (tools called, in order) ##########
+- pdf_to_txt
+- txt_to_md
+- md_to_docx
+
+########## SUPERVISOR's final answer ##########
+Done. Three files produced:
+case-sentences.txt, case-sentences.md, report.docx.</code></pre>
+  <p>
+    这个计划就是监管者有没有遵守 prompt 的证据。顺序在 system prompt 里写成三条编号项目；上面的输出区块跟它完全对应。跑程序时你会看到四个这样的区块：请求本身、每个工具各一个（印出它存了什么）、计划、最后的文件清单。
+  </p>
+
+  <h2>完整程序</h2>
+  <pre class="code-block"><code># MULTIPLE AGENTS with a SUPERVISOR (manager), built with LangChain.
+# This version has the supervisor and THREE tools:
+#   1) pdf_to_txt -> reads case.pdf, saves each line (with page + margin letter)
+#                    to case-sentences.txt
+#   2) txt_to_md  -> reads case-sentences.txt, selects sentences into 5 sections
+#                    (background, facts, issues, decision, implications) and saves
+#                    to case-sentences.md
+#   3) md_to_docx -> reads case-sentences.md, strips page/line labels, joins
+#                    consecutive sentences into paragraphs, and saves report.docx
+# We tell the supervisor the EXACT order in its system prompt:
+# pdf_to_txt -> txt_to_md -> md_to_docx. It is free to choose within that
+# order (which tool arguments to pass) but not to skip or reorder.
+import os
+import re
+import pdfplumber
+from docx import Document
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+from langchain.agents import create_agent
+from dotenv import load_dotenv
+
+load_dotenv()
+
+PDF_PATH = "case.pdf"
+TXT_PATH = "case-sentences.txt"
+MD_PATH = "case-sentences.md"
+DOCX_PATH = "report.docx"
+
+# --- the shared model ---
+my_model = ChatOpenAI(
+    model="deepseek-flash",
+    api_key=os.environ.get("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com",
+)
+
+
+def ask_agent(agent, message):
+    """Give a worker agent its input and return its final reply."""
+    result = agent.invoke({"messages": [{"role": "user", "content": message}]})
+    return result["messages"][-1].content
+
+
+# ============================================================
+# Tool 1: pdf_to_txt — pure Python, no LLM
+# ============================================================
+LINE_NUMBERS = "ABCDEFGHIJKLMNOPQRSTUV"
+LEFT_MARGIN_X1 = 60
+RIGHT_MARGIN_X0 = 530
+LINE_Y_TOLERANCE = 4
+
+
+def _is_line_number(word):
+    return (
+        len(word["text"]) == 1
+        and word["text"] in LINE_NUMBERS
+        and (word["x1"] <= LEFT_MARGIN_X1 or word["x0"] >= RIGHT_MARGIN_X0)
+    )
+
+
+def _group_lines(words):
+    lines = []
+    for word in sorted(words, key=lambda w: (w["top"], w["x0"])):
+        if lines and abs(word["top"] - lines[-1]["top"]) <= LINE_Y_TOLERANCE:
+            lines[-1]["words"].append(word)
+            lines[-1]["bottom"] = max(lines[-1]["bottom"], word["bottom"])
+        else:
+            lines.append({"top": word["top"], "bottom": word["bottom"], "words": [word]})
+    for line in lines:
+        line["words"].sort(key=lambda w: w["x0"])
+    return lines
+
+
+def _line_number_for(line_bottom, markers):
+    number = markers[0][1] if markers else ""
+    for marker_top, marker_number in markers:
+        if marker_top <= line_bottom:
+            number = marker_number
+        else:
+            break
+    return number
+
+
+@tool
+def pdf_to_txt(pdf_path: str = PDF_PATH, output_path: str = TXT_PATH) -> str:
+    """Read a PDF file and save each text line with its page number and margin
+    line letter to a plain text file. Example line: 'page-1-D: IN THE DISTRICT
+    COURT OF THE'."""
+    output = []
+    with pdfplumber.open(pdf_path) as pdf:
+        for page_number, page in enumerate(pdf.pages, start=1):
+            words = page.extract_words()
+            markers = sorted((w["top"], w["text"]) for w in words if _is_line_number(w))
+            body_words = [w for w in words if not _is_line_number(w)]
+            for line in _group_lines(body_words):
+                text = " ".join(w["text"] for w in line["words"]).strip()
+                if not any(ch.isalpha() for ch in text):
+                    continue
+                number = _line_number_for(line["bottom"], markers)
+                output.append(f"page-{page_number}-{number}: {text}")
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(output) + "\n")
+
+    summary = f"Saved {len(output)} sentences to {output_path} from {pdf_path}"
+    print(f"\n########## TOOL: pdf_to_txt ##########\n{summary}")
+    return summary
+
+
+# ============================================================
+# Tool 2: txt_to_md — an LLM worker agent wrapped as a tool
+# ============================================================
+@tool
+def txt_to_md(txt_path: str = TXT_PATH, md_path: str = MD_PATH) -> str:
+    """Read case-sentences.txt and prepare a structured Markdown report with
+    the 5 headings Background, Facts, Issues, Decision, Implications. Only
+    select sentences from the txt file — do not generate any new words."""
+    with open(txt_path, "r", encoding="utf-8") as f:
+        sentences = f.read().strip()
+
+    reporter = create_agent(
+        model=my_model,
+        tools=[],
+        system_prompt="""You are a legal report writer.
+Read the attached case-sentences.txt file about a public court judgment from
+the Hong Kong Judiciary's Legal Reference system, and prepare a structured
+report for it, with headings:
+
+# Case Report (Summary)
+
+## Background
+## Facts
+## Issues
+## Decision
+## Implications
+
+You MUST follow ALL of these rules:
+
+1. You must NOT "generate" any new word or sentence at all.
+2. You can only "select" some of the sentences from case-sentences.txt and put
+   them one after another under the headings.
+3. You must keep each sentence exactly as it is in the txt file, including its
+   page-letter label (e.g. page-1-A).
+4. You do NOT have to keep the order of sentences in the original case-sentences.txt.
+5. You do NOT have to keep all sentences in case-sentences.txt.
+
+Reply with ONLY the Markdown report.""",
+    )
+    report = ask_agent(reporter, sentences)
+
+    with open(md_path, "w", encoding="utf-8") as f:
+        f.write(report.strip() + "\n")
+
+    summary = f"Saved Markdown report to {md_path} (selected from {txt_path})"
+    print(f"\n########## TOOL: txt_to_md ##########\n{summary}\n---- preview ----")
+    print("\n".join(report.strip().splitlines()[:15]))
+    return summary
+
+
+# ============================================================
+# Tool 3: md_to_docx — LLM worker cleans structure, python-docx writes .docx
+# ============================================================
+def _write_docx(structured_text, docx_path):
+    """Parse LLM output (headings + blank-line-separated paragraphs) and write
+    a Word document."""
+    doc = Document()
+    for raw_line in structured_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("# "):
+            doc.add_heading(line[2:].strip(), level=1)
+        elif line.startswith("## "):
+            doc.add_heading(line[3:].strip(), level=2)
+        elif line.startswith("### "):
+            doc.add_heading(line[4:].strip(), level=3)
+        else:
+            doc.add_paragraph(line)
+    doc.save(docx_path)
+
+
+@tool
+def md_to_docx(md_path: str = MD_PATH, docx_path: str = DOCX_PATH) -> str:
+    """Read case-sentences.md and generate report.docx. Strips page/line labels,
+    joins consecutive sentences that belong together into paragraphs, and does
+    NOT generate any new words."""
+    with open(md_path, "r", encoding="utf-8") as f:
+        report = f.read().strip()
+
+    cleaner = create_agent(
+        model=my_model,
+        tools=[],
+        system_prompt="""You are a document formatter.
+Read the attached case-sentences.md file and prepare cleaned text for a Word
+document. Do ONLY the following:
+
+1. Remove the page and line labels from ALL sentences
+   (for example, remove "page-1-B: " which means page 1, line B).
+2. If two consecutive sentences belong together, join them so that they form
+   ONE paragraph. Keep doing so until the next sentence does not belong to
+   the same paragraph anymore.
+3. Do NOT add any new words or content — you must NOT hallucinate.
+
+Keep the section headings exactly as they are in the source Markdown
+("# Case Report (Summary)", "## Background", "## Facts", "## Issues",
+"## Decision", "## Implications"). Separate paragraphs with a blank line.
+Do NOT use bullet lists, numbers, or any other Markdown feature besides
+headings and blank-line paragraph separators.
+
+Reply with ONLY the cleaned text.""",
+    )
+    cleaned = ask_agent(cleaner, report)
+
+    _write_docx(cleaned, docx_path)
+
+    summary = f"Saved Word report to {docx_path} (cleaned from {md_path})"
+    print(f"\n########## TOOL: md_to_docx ##########\n{summary}\n---- preview ----")
+    print("\n".join(cleaned.strip().splitlines()[:15]))
+    return summary
+
+
+# ============================================================
+# The supervisor — runs the three tools in the exact order given in its prompt
+# ============================================================
+supervisor = create_agent(
+    model=my_model,
+    tools=[pdf_to_txt, txt_to_md, md_to_docx],
+    system_prompt="""You are a supervisor managing a team of three tools. Call them in this EXACT order:
+  1. pdf_to_txt
+  2. txt_to_md
+  3. md_to_docx
+Do not skip or reorder. When you pass one tool's output to the next tool, pass ALL of it exactly as it is — do not shorten or change it.
+At the end, reply with a short confirmation mentioning the file(s) that were produced.""",
+)
+
+request = (
+    f"Read {PDF_PATH}, save every sentence with its page number and line letter "
+    f"to {TXT_PATH}, then prepare a structured Markdown report and save it as {MD_PATH}, "
+    f"then produce a Word document saved as {DOCX_PATH}."
+)
+print(f"########## SUPERVISOR gets the request ##########\n{request}")
+result = supervisor.invoke({"messages": [{"role": "user", "content": request}]})
+
+# Show the plan the supervisor made: which tools it called, in order
+print("\n########## SUPERVISOR's plan (tools called, in order) ##########")
+for message in result["messages"]:
+    for call in getattr(message, "tool_calls", None) or []:
+        print(f"- {call['name']}")
+
+print("\n########## SUPERVISOR's final answer ##########")
+print(result["messages"][-1].content)</code></pre>
+
+  <h2>在自己的电脑上跑一次</h2>
+  <p>
+    <a href="/notes/downloads/Folder-AI-Supervisor-Case-Report.zip">下载 zip</a>。里面有 <code>supervisor_case_report.py</code>、<code>pyproject.toml</code>、<code>case.pdf</code>（一份真实的香港判决书）和 <code>.env.example</code>。监管者至少要调用模型四次，所以需要 DeepSeek 密钥。
+  </p>
+  <ol>
+    <li>解压。</li>
+    <li>
+      建立一个文件名叫 <code>.env</code>（同一文件夹），内容只有一行：
+      <pre class="code-block"><code>DEEPSEEK_API_KEY=your-deepseek-key</code></pre>
+      密钥从 <a href="https://platform.deepseek.com/api_keys"
+      target="_blank" rel="noopener">DeepSeek 控制台</a>取得。用量由供应商计费，执行前请先查阅其收费条款。
+    </li>
+    <li>在终端里逐行跑以下三行：
+      <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+      <pre class="code-block"><code>uv sync</code></pre>
+      <pre class="code-block"><code>uv run supervisor_case_report.py</code></pre>
+    </li>
+    <li>等一分钟——四次模型调用。你会看到每个工具各一个区块、计划，以及最后的文件清单。</li>
+  </ol>
+
+  <h2>局限性</h2>
+  <ul>
+    <li><strong>重要报告应加跑第二层核对。</strong>读取 <code>report.docx</code>，抽出每句，找出它在 <code>case-sentences.txt</code> 里最相近的一句。两句完全相同时 cosine similarity = 1。这个核对是<a href="/zh-CN/notes/ai-note108.html">另一篇 AI 笔记</a>的主题。</li>
+    <li><strong>PDF 必须有清晰的 A&ndash;V 边缘标记。</strong><code>pdf_to_txt</code> 会在左或右边缘寻找单独的字母；扫描版 PDF 或不同法院格式就不会有这些标记。</li>
+  </ul>
+
+  <h2>延伸阅读</h2>
+  <ul>
+    <li><a href="https://docs.langchain.com/" target="_blank" rel="noopener">LangChain documentation</a> &mdash; <code>create_agent</code>、tools 与多代理模式。</li>
+    <li><a href="https://api-docs.deepseek.com/" target="_blank" rel="noopener">DeepSeek API documentation</a> &mdash; 模型、密钥与收费。</li>
+    <li><a href="/notes/ai-note46.html">多个 AI 代理如何在监管者之下运作（ReAct，第 10 版）？</a> &mdash; 这个模式的早期版本，用在网页管线上。</li>
+    <li><a href="/notes/ai-note43.html">如何在 AI 代理中使用 LangChain（ReAct，第 7 版）？</a> &mdash; <code>create_agent</code> 在本系列首次出现的地方。</li>
+  </ul>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>&copy; 2026 林邦源博士</p>
+    <ul>
+      <li><a href="mailto:pongyuenlam@gmail.com">邮件</a></li>
+      <li><a href="https://github.com/pongyuenlam">GitHub</a></li>
+      <li><a href="https://scholar.google.com/citations?user=zYs5orEAAAAJ&amp;hl=en">Google Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-8226-2252">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/lampongyuen/">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+document.querySelectorAll('pre.code-block:not(.no-copy)').forEach(function (block) {
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn';
+  btn.innerHTML = copyIcon;
+  btn.setAttribute('aria-label', '复制代码');
+  btn.addEventListener('click', function () {
+    var code = block.querySelector('code');
+    var text = code ? code.innerText : block.innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = checkIcon;
+      btn.classList.add('copied');
+      btn.setAttribute('aria-label', '已复制');
+      setTimeout(function () {
+        btn.innerHTML = copyIcon;
+        btn.classList.remove('copied');
+        btn.setAttribute('aria-label', '复制代码');
+      }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
+</body>
+</html>
