@@ -65,14 +65,14 @@
   <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 14, 2026 &middot; 5 min read</p>
 
   <p>
-    The workflow in <a href="ai-note107.html">ai-note107</a> asks the AI to
+    <a href="ai-note107.html">The previous workflow</a> asks the AI to
     <em>select</em> sentences word for word from the source document, never to
     generate new ones. That constraint lives only in a system prompt, so before
     you use the final Word report for a critical task, it is wise to run a
     second check. This note shows a program that does exactly that: read every
     sentence in <code>report.docx</code>, find the most similar sentence in
     <code>case-sentences.txt</code>, and score them with cosine similarity.
-    Scores near 1.0 mean a verbatim match; anything lower deserves a human look.
+    When two sentences are exactly the same, score = 1.0. The lowest value you will see in practice is about 0.0.
   </p>
 
   <p>
@@ -85,12 +85,7 @@
 
   <h2>The program</h2>
 
-  <div class="code-block-wrapper">
-    <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy code">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-      Copy
-    </button>
-    <pre class="code-block"><code># Read each sentence from report.docx, find the most similar sentence in
+  <pre class="code-block"><code># Read each sentence from report.docx, find the most similar sentence in
 # case-sentences.txt, calculate their cosine similarity, and save the result
 # as plain text in case-similar-sentences.txt:
 #   &lt;report sentence&gt;
@@ -176,14 +171,13 @@ def main():
 
 if __name__ == "__main__":
     main()</code></pre>
-  </div>
 
   <h2>How it works, line by line</h2>
 
   <h3>The embedding model</h3>
   <p>
     <code>BAAI/bge-m3</code> &mdash; the same 1024-dimensional multilingual model
-    used in <a href="ai-note100.html">ai-note100</a> &mdash; encodes every
+    used in <a href="ai-note100.html">another AI note</a> &mdash; encodes every
     sentence from both the report and the case file into dense vectors. Two
     vectors that point in nearly the same direction mean two sentences with
     nearly the same meaning.
@@ -233,48 +227,43 @@ if __name__ == "__main__":
     <li><code>cosine similarity</code> &mdash; the score itself, rounded to 4 decimals</li>
   </ol>
   <p>
-    Scores close to 1.0 indicate a verbatim match; scores in the 0.85 &ndash;
-    0.95 range often mean the AI rephrased slightly; anything below 0.8 is a
-    candidate for human review.
+    When two sentences are exactly the same, score = 1.0. The lowest value you will see in practice is about 0.0.
   </p>
 
-  <h2>Run it</h2>
+  <h2>Run it on your own computer</h2>
   <p>
-    Download the zip file and unzip it to a folder. The zip holds
-    <code>verify_report_sources.py</code>, a <code>pyproject.toml</code> with the
-    required dependencies, plus sample <code>report.docx</code> and
-    <code>case-sentences.txt</code> from an actual Hong Kong court judgment.
-    Inside the folder:
+    <a href="downloads/Folder-AI-Verify-Report-Sources.zip">Download the zip</a>.
+    It holds <code>verify_report_sources.py</code>, <code>pyproject.toml</code>,
+    <code>report.docx</code>, and <code>case-sentences.txt</code> &mdash; both
+    from an actual Hong Kong court judgment. It does not call any model, so no
+    API key is needed.
   </p>
-
-  <p>
-    <a href="../notes/downloads/Folder-AI-Verify-Report-Sources.zip">Download the zip file</a>
-  </p>
-
-  <div class="code-block-wrapper">
-    <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy code">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-      Copy
-    </button>
-    <pre class="code-block"><code>uv python pin 3.12.10
-uv sync
-uv run verify_report_sources.py</code></pre>
-  </div>
+  <ol>
+    <li>Unzip the folder.</li>
+    <li>In the Terminal, run these three lines one at a time:
+      <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+      <pre class="code-block"><code>uv sync</code></pre>
+      <pre class="code-block"><code>uv run verify_report_sources.py</code></pre>
+    </li>
+    <li>It takes a minute &mdash; the embedding model has to download its
+      weights. Every report sentence gets printed with its best match from the
+      case file, plus the cosine similarity score.</li>
+  </ol>
 
   <h2>Example output</h2>
   <p>
-    The program prints how many blocks were saved and writes the full result to
-    <code>case-similar-sentences.txt</code>. Here is a typical block from the
-    middle of a run:
+    The program prints one line per report sentence (its cosine similarity
+    score) and writes every full block to <code>case-similar-sentences.txt</code>.
+    On this pair of real files it saved 50 blocks. Here is one:
   </p>
 
   <div class="code-block-wrapper">
-    <pre class="code-block no-copy"><code>The first respondent was convicted of money laundering.
-[prev] Money laundering involves the concealment of proceeds from indictable offences.
-[best] The first respondent was convicted of an offence of money laundering contrary to section 25(1) of the Organized and Serious Crimes Ordinance, Cap. 458.
-[next] He was sentenced to three years' imprisonment on 15 June 2023.
-[ref]  page-3-B
-cosine similarity: 0.9672</code></pre>
+    <pre class="code-block no-copy"><code>Upon body search of D, Customs found 2 scaling receipts issued by weighing companies situated along Kwun Tung Road in San Tin.
+[prev] total value of HK$64,100
+[best] 5. Upon body search of D, Customs found 2 scaling receipts
+[next] issued by weighing companies situated along Kwun Tung Road in San Tin.
+[ref]  page-4-F
+cosine similarity: 0.8194</code></pre>
   </div>
 
   <h2>Further reading</h2>
@@ -290,17 +279,30 @@ cosine similarity: 0.9672</code></pre>
 </footer>
 
 <script>
-function copyCode(btn) {
-  const pre = btn.closest('.code-block-wrapper').querySelector('.code-block');
-  const code = pre.querySelector('code') || pre;
-  const text = code.innerText;
-  navigator.clipboard.writeText(text).then(() => {
-    const svg = btn.querySelector('svg');
-    const originalHTML = btn.innerHTML;
-    btn.innerHTML = 'Copied';
-    setTimeout(() => { btn.innerHTML = originalHTML; }, 1500);
+var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+document.querySelectorAll('pre.code-block:not(.no-copy)').forEach(function (block) {
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn';
+  btn.innerHTML = copyIcon;
+  btn.setAttribute('aria-label', 'Copy code to clipboard');
+  btn.addEventListener('click', function () {
+    var code = block.querySelector('code');
+    var text = code ? code.innerText : block.innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = checkIcon;
+      btn.classList.add('copied');
+      btn.setAttribute('aria-label', 'Copied to clipboard');
+      setTimeout(function () {
+        btn.innerHTML = copyIcon;
+        btn.classList.remove('copied');
+        btn.setAttribute('aria-label', 'Copy code to clipboard');
+      }, 1500);
+    });
   });
-}
+  block.appendChild(btn);
+});
 </script>
 </body>
 </html>
