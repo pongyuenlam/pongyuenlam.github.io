@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VWT5M8VSD6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-VWT5M8VSD6');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to verify that every sentence in an AI-generated report actually comes from the source document? | Howard Lam, PhD</title>
+<meta name="description" content="Read every sentence from report.docx, find the closest match in the original case-sentences.txt, and display the cosine similarity score for each pair.">
+<link rel="canonical" href="https://pongyuenlam.github.io/notes/ai-note108.html">
+<link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note108.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://pongyuenlam.github.io/zh-HK/notes/ai-note108.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note108.html">
+<link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note108.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to verify that every sentence in an AI-generated report actually comes from the source document?">
+<meta property="og:description" content="Read every sentence from report.docx, find the closest match in the original case-sentences.txt, and display the cosine similarity score for each pair.">
+<meta property="og:url" content="https://pongyuenlam.github.io/notes/ai-note108.html">
+<meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
+<meta property="og:image:width" content="495">
+<meta property="og:image:height" content="495">
+<meta property="og:image:alt" content="Howard Lam, PhD">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How to verify that every sentence in an AI-generated report actually comes from the source document?",
+  "description": "Read every sentence from report.docx, find the closest match in the original case-sentences.txt, and display the cosine similarity score for each pair.",
+  "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "mainEntityOfPage": "https://pongyuenlam.github.io/notes/ai-note108.html"
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-name" href="../index.html">Howard Lam, PhD</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../biography.html">Biography</a></li>
+        <li><a href="../research.html">Research</a></li>
+        <li><a href="../cases.html">Cases</a></li>
+        <li><a href="../books.html">Books</a></li>
+        <li><a href="../ai-programs.html">AI Notes</a></li>
+        <li><a href="../applications.html">Applications</a></li>
+        <li><a href="../links/">Links</a></li>
+        <li><a href="../glossary/">Glossary</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>How to verify that every sentence in an AI-generated report actually comes from the source document?</h1>
+  <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 14, 2026 &middot; 5 min read</p>
+
+  <p>
+    The workflow in <a href="ai-note107.html">ai-note107</a> asks the AI to
+    <em>select</em> sentences word for word from the source document, never to
+    generate new ones. That constraint lives only in a system prompt, so before
+    you use the final Word report for a critical task, it is wise to run a
+    second check. This note shows a program that does exactly that: read every
+    sentence in <code>report.docx</code>, find the most similar sentence in
+    <code>case-sentences.txt</code>, and score them with cosine similarity.
+    Scores near 1.0 mean a verbatim match; anything lower deserves a human look.
+  </p>
+
+  <p>
+    The input files come from the ai-note107 pipeline:
+  </p>
+  <ul>
+    <li><code>report.docx</code> &mdash; the Word report produced by the supervisor (Tool 3's output)</li>
+    <li><code>case-sentences.txt</code> &mdash; every sentence extracted from the PDF, with its page number and margin letter (Tool 1's output)</li>
+  </ul>
+
+  <h2>The program</h2>
+
+  <div class="code-block-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy code">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copy
+    </button>
+    <pre class="code-block"><code># Read each sentence from report.docx, find the most similar sentence in
+# case-sentences.txt, calculate their cosine similarity, and save the result
+# as plain text in case-similar-sentences.txt:
+#   &lt;report sentence&gt;
+#   &lt;case previous sentence (or placeholder)&gt;
+#   &lt;case best sentence&gt;
+#   &lt;case next sentence (or placeholder)&gt;
+#   &lt;cosine similarity&gt;
+#   &lt;blank line repeats&gt;
+import re
+
+import numpy as np
+from docx import Document
+from sentence_transformers import SentenceTransformer
+
+DOCX_PATH = "report.docx"
+TXT_PATH = "case-sentences.txt"
+OUTPUT_PATH = "case-similar-sentences.txt"
+
+model = SentenceTransformer("BAAI/bge-m3")
+
+
+def sentences_from_docx(path):
+    """Read the report and split each paragraph into individual sentences."""
+    sentences = []
+    for paragraph in Document(path).paragraphs:
+        if paragraph.style.name.startswith("Heading"):
+            continue
+        text = paragraph.text.strip()
+        if not text:
+            continue
+        # Split after . ! ? when the next character starts a new sentence.
+        for sentence in re.split(r"(?&lt;=[.!?])\s+(?=[A-Z(“])", text):
+            if sentence.strip():
+                sentences.append(sentence.strip())
+    return sentences
+
+
+def without_label(sentence):
+    """Drop the page/line label (e.g. 'page-2-C: ') before embedding; it does
+    not carry meaning but would add noise to the similarity score."""
+    return re.sub(r"^page-\d+-[A-Z]:\s*", "", sentence)
+
+
+def main():
+    with open(TXT_PATH, "r", encoding="utf-8") as f:
+        case_labeled = [line.strip() for line in f if line.strip()]
+
+    # Keep two parallel lists: the stripped text is what we embed AND display;
+    # the labeled version is still available for debugging if needed.
+    case_sentences = [without_label(s) for s in case_labeled]
+
+    report_sentences = sentences_from_docx(DOCX_PATH)
+
+    case_embeddings = model.encode([s.lower() for s in case_sentences])
+    report_embeddings = model.encode([s.lower() for s in report_sentences])
+
+    blocks = []
+    n = len(case_sentences)
+    for report_sentence, embedding in zip(report_sentences, report_embeddings):
+        dot_product = np.dot(case_embeddings, embedding)
+        scores = dot_product / (
+            np.linalg.norm(case_embeddings, axis=1) * np.linalg.norm(embedding)
+        )
+        best = int(np.argmax(scores))
+        prev = case_sentences[best - 1] if best > 0 else "(no previous sentence)"
+        nxt = case_sentences[best + 1] if best < n - 1 else "(no next sentence)"
+        m = re.match(r"^(page-\d+-[A-Z]):", case_labeled[best])
+        ref = m.group(1) if m else "unknown"
+        blocks.append(
+            f"{report_sentence}\n"
+            f"[prev] {prev}\n"
+            f"[best] {case_sentences[best]}\n"
+            f"[next] {nxt}\n"
+            f"[ref]  {ref}\n"
+            f"cosine similarity: {round(float(scores[best]), 4)}"
+        )
+
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        f.write("\n\n".join(blocks) + "\n")
+
+    print(f"Saved {len(blocks)} blocks to {OUTPUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+  </div>
+
+  <h2>How it works, line by line</h2>
+
+  <h3>The embedding model</h3>
+  <p>
+    <code>BAAI/bge-m3</code> &mdash; the same 1024-dimensional multilingual model
+    used in <a href="ai-note100.html">ai-note100</a> &mdash; encodes every
+    sentence from both the report and the case file into dense vectors. Two
+    vectors that point in nearly the same direction mean two sentences with
+    nearly the same meaning.
+  </p>
+
+  <h3><code>sentences_from_docx()</code> &mdash; split the Word report</h3>
+  <p>
+    The Word report has section headings (Background, Facts, ...) and multiple
+    sentences per paragraph. We skip any paragraph whose style starts with
+    "Heading", then split each remaining paragraph into individual sentences
+    using a regex that looks for a sentence-ending punctuation mark
+    (<code>.</code>, <code>!</code>, <code>?</code>) followed by whitespace and
+    the start of a new sentence (an uppercase letter, an opening parenthesis,
+    or a quotation mark).
+  </p>
+
+  <h3><code>without_label()</code> &mdash; strip page markers before embedding</h3>
+  <p>
+    Every sentence in <code>case-sentences.txt</code> starts with a prefix like
+    <code>page-2-C: </code>. That marker is useful for the court reporter
+    reading the file but adds nothing to the sentence's meaning &mdash; so we
+    strip it before encoding. Leaving it in would make two otherwise identical
+    sentences score lower just because their page numbers differ.
+  </p>
+
+  <h3>The main loop &mdash; one report sentence vs. every case sentence</h3>
+  <p>
+    For each sentence in the report, we compute its cosine similarity against
+    <em>every</em> sentence in the case file (vectorised with numpy, so one
+    matrix multiply instead of a loop). We take the index of the highest score
+    &mdash; that is the best match &mdash; and also grab the case sentence
+    immediately before and after it. The three surrounding sentences help a
+    human quickly judge whether the best match actually sits in the intended
+    context.
+  </p>
+
+  <h3>One block per report sentence</h3>
+  <p>
+    Each block written to <code>case-similar-sentences.txt</code> has six lines:
+  </p>
+  <ol>
+    <li>the report sentence itself</li>
+    <li><code>[prev]</code> &mdash; the case sentence right before the best match</li>
+    <li><code>[best]</code> &mdash; the case sentence with the highest cosine score</li>
+    <li><code>[next]</code> &mdash; the case sentence right after the best match</li>
+    <li><code>[ref]</code> &mdash; the original page and margin letter of the best match (useful for going back to the PDF)</li>
+    <li><code>cosine similarity</code> &mdash; the score itself, rounded to 4 decimals</li>
+  </ol>
+  <p>
+    Scores close to 1.0 indicate a verbatim match; scores in the 0.85 &ndash;
+    0.95 range often mean the AI rephrased slightly; anything below 0.8 is a
+    candidate for human review.
+  </p>
+
+  <h2>Run it</h2>
+  <p>
+    Download the zip file and unzip it to a folder. The zip holds
+    <code>verify_report_sources.py</code>, a <code>pyproject.toml</code> with the
+    required dependencies, plus sample <code>report.docx</code> and
+    <code>case-sentences.txt</code> from an actual Hong Kong court judgment.
+    Inside the folder:
+  </p>
+
+  <p>
+    <a href="../notes/downloads/Folder-AI-Verify-Report-Sources.zip">Download the zip file</a>
+  </p>
+
+  <div class="code-block-wrapper">
+    <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy code">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copy
+    </button>
+    <pre class="code-block"><code>uv python pin 3.12.10
+uv sync
+uv run verify_report_sources.py</code></pre>
+  </div>
+
+  <h2>Example output</h2>
+  <p>
+    The program prints how many blocks were saved and writes the full result to
+    <code>case-similar-sentences.txt</code>. Here is a typical block from the
+    middle of a run:
+  </p>
+
+  <div class="code-block-wrapper">
+    <pre class="code-block no-copy"><code>The first respondent was convicted of money laundering.
+[prev] Money laundering involves the concealment of proceeds from indictable offences.
+[best] The first respondent was convicted of an offence of money laundering contrary to section 25(1) of the Organized and Serious Crimes Ordinance, Cap. 458.
+[next] He was sentenced to three years' imprisonment on 15 June 2023.
+[ref]  page-3-B
+cosine similarity: 0.9672</code></pre>
+  </div>
+
+  <h2>Further reading</h2>
+  <ul>
+    <li><a href="ai-note107.html">How to obtain a summary report from a court judgment PDF file without risk of hallucination?</a> &mdash; the three-tool workflow that produces the two input files this program audits</li>
+    <li><a href="ai-note100.html">How to measure sentence similarity? (version 7)</a> &mdash; introduces BAAI/bge-m3, the multilingual embedding model used here</li>
+    <li><a href="ai-note94.html">How to measure sentence similarity? (version 1)</a> &mdash; the pure-math origin of cosine similarity, before any model appears</li>
+  </ul>
+</main>
+
+<footer class="site-footer">
+  <p>&copy; 2026 Howard Pong Yuen Lam &middot; <a href="mailto:hl@hldeMacBook-Air.local">Contact</a></p>
+</footer>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block-wrapper').querySelector('.code-block');
+  const code = pre.querySelector('code') || pre;
+  const text = code.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const svg = btn.querySelector('svg');
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = 'Copied';
+    setTimeout(() => { btn.innerHTML = originalHTML; }, 1500);
+  });
+}
+</script>
+</body>
+</html>
