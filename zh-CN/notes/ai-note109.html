@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VWT5M8VSD6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-VWT5M8VSD6');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如何在完全不调用任何 AI 模型的情况下，找出网页上与任何问题最相似的三句话？ | 林邦源博士</title>
+<meta name="description" content="RAG 的检索部分本身：抓取一个网页、切成句子、用 BAAI/bge-m3 把每一句转成向量，然后打印出与你的问题 cosine similarity 最高的三句。完全不需要 API key。">
+<link rel="canonical" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note109.html">
+<link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note109.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://pongyuenlam.github.io/zh-HK/notes/ai-note109.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note109.html">
+<link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note109.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="如何在完全不调用任何 AI 模型的情况下，找出网页上与任何问题最相似的三句话？">
+<meta property="og:description" content="RAG 的检索部分本身：抓取一个网页、切成句子、用 BAAI/bge-m3 把每一句转成向量，然后打印出与你的问题 cosine similarity 最高的三句。完全不需要 API key。">
+<meta property="og:url" content="https://pongyuenlam.github.io/zh-CN/notes/ai-note109.html">
+<meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
+<meta property="og:image:width" content="495">
+<meta property="og:image:height" content="495">
+<meta property="og:image:alt" content="林邦源博士">
+<link rel="stylesheet" href="/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "如何在完全不调用任何 AI 模型的情况下，找出网页上与任何问题最相似的三句话？",
+  "description": "RAG 的检索部分本身：抓取一个网页、切成句子、用 BAAI/bge-m3 把每一句转成向量，然后打印出与你的问题 cosine similarity 最高的三句。完全不需要 API key。",
+  "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "mainEntityOfPage": "https://pongyuenlam.github.io/zh-CN/notes/ai-note109.html"
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-name" href="/">林邦源博士</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="/">首页</a></li>
+        <li><a href="/biography.html">个人简介</a></li>
+        <li><a href="/research.html">研究</a></li>
+        <li><a href="/cases.html">案例</a></li>
+        <li><a href="/books.html">书籍</a></li>
+        <li><a href="/zh-CN/ai-programs.html">AI 笔记</a></li>
+        <li><a href="/zh-CN/applications.html">应用程序</a></li>
+        <li><a href="/links/">链接</a></li>
+        <li><a href="/glossary/">词汇表</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>如何在完全不调用任何 AI 模型的情况下，找出网页上与任何问题最相似的三句话？</h1>
+  <p class="paper-meta">林邦源 &middot; AI 笔记 &middot; 2026 年 12 月 18 日 &middot; 约 4 分钟阅读</p>
+  <p class="lang-switcher">
+    <a href="/notes/ai-note109.html">English</a>
+    <a href="/zh-HK/notes/ai-note109.html">繁體中文</a>
+    <span class="current">简体中文</span>
+  </p>
+
+  <p>
+    <a href="/notes/ai-note11.html">另一篇 AI 笔记</a>演示了检索增强生成（RAG）：
+    程序抓取一个网页、切成区块、找出与问题最相关的区块，然后请 DeepSeek 根据那个区块作答。
+    第二步——请模型写出答案——每次都要花一次 API 调用。
+  </p>
+
+  <p>
+    你可以把第二步丢掉。光靠检索这半边既实用又免费：抓一个页面、把每一句转成一串数字、
+    提出一个问题，然后打印出页面上语义最接近你问题的三句话。做这件事的是同一个 embedding
+    模型，它在你自己的电脑上运行，完全不需要 API key。
+  </p>
+
+  <p>
+    这篇笔记就是介绍那个程序。它只有 46 行，只导入四个函数库，而且从头到尾都不调用任何 LLM。
+  </p>
+
+  <h2>为什么你可能只要检索</h2>
+  <ul>
+    <li><strong>零成本。</strong>embedding 模型在本机运行，没有逐题收费、没有速率上限、不必开账户。</li>
+    <li><strong>你看得到证据。</strong>你拿到的是句子本身，不是模型的改写。这让它很适合在你把东西交给 LLM 之前先做第一轮筛选。</li>
+    <li><strong>排查你的 RAG 管线。</strong>如果 RAG 的答案看起来不对，第一件该检查的事，就是检索到底有<em>没有</em>找到正确的那句话。这个程序直接回答这个问题。</li>
+  </ul>
+
+  <h2>四个小部分</h2>
+
+  <h3>1. 抓取网页（含 CJK 编码修正）</h3>
+  <pre class="code-block"><code>def fetch_sentences(url: str) -> list[str]:
+    response = requests.get(url)
+    # Some servers return "text/html" without a charset, so requests falls back
+    # to ISO-8859-1 and mangles Traditional Chinese / Simplified Chinese text.
+    if response.encoding is None or response.encoding.lower() == "iso-8859-1":
+        response.encoding = "utf-8"
+
+    text = BeautifulSoup(response.text, "html.parser").get_text()
+    sentences = re.split(r"(?<=[.!?。！？])\s*", text)
+    return [s.strip() for s in sentences if len(s.strip()) > 8]</code></pre>
+  <p>
+    这里有两个概念。编码检查来自另一篇笔记，它说明为什么有些繁体中文页面抓回来会变成乱码。
+    第二个是句子切分：这个正则表达式寻找句末标点（拉丁或 CJK），而且即使下一句紧接着、
+    中间没有空白，也会切开——因为 <code>BeautifulSoup.get_text()</code> 有时会把页面上两句之间的
+    空白移除。<code>\s*</code> 的意思是「零个或多个空白字符」，所以一个句号后面直接接下一句，
+    仍然会被切开。最后的过滤会丢掉任何短于八个字符的片段，把菜单项和残句滤掉。
+  </p>
+
+  <h3>2. 加载 embedding 模型（与 RAG 笔记同一个）</h3>
+  <pre class="code-block"><code>model = SentenceTransformer("BAAI/bge-m3")</code></pre>
+  <p>
+    <code>BAAI/bge-m3</code> 是来自北京智源人工智能研究院的多语言 embedding 模型。它把任何字符串
+    ——一句中文、一个英文问题、一句法文——转成一个 1024 维的数字列表，使得两段语义相近的文字
+    在那个空间里靠得很近。第一次运行会下载权重；之后一切都在本机。
+  </p>
+
+  <h3>3. 把每句编码，把问题编码</h3>
+  <pre class="code-block"><code>sent_vecs = model.encode(sentences, show_progress_bar=False)
+q_vec = model.encode([QUESTION], show_progress_bar=False)[0]</code></pre>
+  <p>
+    <code>sent_vecs</code> 是一张表，每句一列、共 1024 列。<code>q_vec</code> 是单独一列
+    ——问题被转成同样的 1024 维。这两者下一步都会用到。
+  </p>
+
+  <h3>4. Cosine similarity，取前三名</h3>
+  <pre class="code-block"><code>norms = np.linalg.norm(sent_vecs, axis=1) * np.linalg.norm(q_vec)
+scores = np.dot(sent_vecs, q_vec) / norms
+top_idx = np.argsort(scores)[::-1][:TOP_K]</code></pre>
+  <p>
+    两个向量的 cosine similarity，是它们的内积除以两者长度的乘积。当两句指向同一方向，
+    分数接近 1；当两句无关，分数接近 0。<code>np.argsort</code> 把每一句按分数由高到低排序，
+    <code>[::-1][:TOP_K]</code> 取前三名。
+  </p>
+
+  <h2>完整程序</h2>
+  <p>四个部分合起来：</p>
+  <pre class="code-block"><code>"""Pure retrieval — no LLM, no API key needed.
+
+Given a webpage URL and a question, find the TOP_K sentences on the page
+that are most semantically similar to the question, using BAAI/bge-m3
+embeddings and cosine similarity.
+
+This is the "retrieval" half of Retrieval-Augmented Generation (RAG),
+without the "generation" half. No model API is called.
+"""
+import re
+
+import numpy as np
+import requests
+from bs4 import BeautifulSoup
+from sentence_transformers import SentenceTransformer
+
+# ============================================================
+# Change these two lines to search a different page or question
+# ============================================================
+URL = "https://pongyuenlam.github.io/zh-HK/biography.html"
+QUESTION = "林博士的中文名字是什麼？"
+TOP_K = 3
+
+
+def fetch_sentences(url: str) -> list[str]:
+    """Download a page, strip HTML, return a list of sentences."""
+    response = requests.get(url)
+    # Some servers return "text/html" without charset, so requests falls back
+    # to ISO-8859-1 and mangles CJK text. Force UTF-8 in that case.
+    if response.encoding is None or response.encoding.lower() == "iso-8859-1":
+        response.encoding = "utf-8"
+
+    text = BeautifulSoup(response.text, "html.parser").get_text()
+    # Split after . ! ? 。 ！ ？ followed by whitespace
+    sentences = re.split(r"(?<=[.!?。！？])\s*", text)
+    return [s.strip() for s in sentences if len(s.strip()) > 8]
+
+
+def main():
+    sentences = fetch_sentences(URL)
+    print(f"Fetched {len(sentences)} sentences from {URL}\n")
+
+    model = SentenceTransformer("BAAI/bge-m3")
+    sent_vecs = model.encode(sentences, show_progress_bar=False)
+    q_vec = model.encode([QUESTION], show_progress_bar=False)[0]
+
+    # Cosine similarity = dot(a, b) / (||a|| * ||b||)
+    norms = np.linalg.norm(sent_vecs, axis=1) * np.linalg.norm(q_vec)
+    scores = np.dot(sent_vecs, q_vec) / norms
+
+    top_idx = np.argsort(scores)[::-1][:TOP_K]
+
+    print(f'Question: "{QUESTION}"\n')
+    for rank, idx in enumerate(top_idx, 1):
+        print(f"#{rank}  cosine = {scores[idx]:.4f}")
+        print(f"   {sentences[idx]}\n")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+  <h2>示例输出</h2>
+  <p>
+    对繁体中文的个人简介页面、以问题<em>&ldquo;林博士的中文名字是什麼？&rdquo;</em>运行程序，输出如下：
+  </p>
+  <pre class="code-block no-copy"><code>Fetched 13 sentences from https://pongyuenlam.github.io/zh-HK/biography.html
+
+Question: "林博士的中文名字是什麼？"
+
+#1  cosine = 0.5132
+   進入學術界之前，林博士曾任職寶潔（P&G）、麥當勞及可口可樂的管理層。
+
+#2  cosine = 0.5038
+   作為熱心的 AI 教育者，林博士亦在小紅書、抖音及騰訊視頻分享免費影片，截至 2026 年 6 月，總瀏覽量
+    超過 100,000 次。
+
+#3  cosine = 0.4802
+   個人簡介 | 林邦源博士
+
+    林邦源博士（Howard Pong Yuen Lam）在董事會與課堂之間，用三十年時間把大膽的想法變成可量度的成果。</code></pre>
+  <p>
+    注意，真正包含完整中文名字的那一句——排名第 3、分数 0.4802——并不是最相似的一句。排在它前面的
+    两句也提到「林博士」，分数略高，因为问题<em>&ldquo;林博士的中文名字是什麼？&rdquo;</em>用的是简称
+    「林博士」。embedding 模型优先匹配表面相似度：每一句提到「林博士」的句子都会得到不错的分数，
+    即使它并没有回答问题。这正是为什么你要亲眼看到证据——由你判断答案是否在里面。
+  </p>
+
+  <h2>在自己的电脑上运行</h2>
+  <p>
+    <a href="/notes/downloads/Folder-AI-Retrieval-Top3.zip">下载 zip</a>。里面有
+    <code>retrieval_top3.py</code> 和 <code>pyproject.toml</code>。不需要 API key。
+  </p>
+  <ol>
+    <li>解压缩。</li>
+    <li>在 Terminal 里逐行运行以下三行：
+      <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+      <pre class="code-block"><code>uv sync</code></pre>
+      <pre class="code-block"><code>uv run retrieval_top3.py</code></pre>
+    </li>
+    <li>
+      第一次运行会比较久，因为 embedding 模型要下载权重。之后每次运行都更快——权重留在硬盘上。
+    </li>
+    <li>改动最上方的两个常量：换一个 URL、换一个问题。再运行一次。</li>
+  </ol>
+
+  <h2>限制</h2>
+  <ul>
+    <li><strong>只做到句子层级。</strong>如果答案横跨两句——「他的名字是……」在上一行，真正的名字在下一行
+      ——程序会把两句都检索出来，但分开排名。<a href="/notes/ai-note11.html">另一篇 AI 笔记</a>
+      用区块切分的方式解决了这个问题。</li>
+    <li><strong>每次运行都重新抓取页面。</strong>如果页面挂掉，你就得不到答案。如果页面改变，前三名也跟着变。</li>
+    <li><strong>句子切分很简单。</strong>这个正则表达式按标点切分，会漏掉一些边界情况，例如以 URL 结尾的句子，
+      或一句对话。</li>
+  </ul>
+
+  <h2>延伸阅读</h2>
+  <ul>
+    <li><a href="/notes/ai-note11.html">如何在提供一个网页的情况下，用检索增强生成（RAG）减轻 AI 幻觉？</a> &mdash; 相同的检索步骤，加上需要 API key 的生成步骤。</li>
+    <li><a href="/notes/ai-note91.html">如何在提供一个繁体中文网页的情况下，用检索增强生成（RAG）减轻 AI 幻觉？</a> &mdash; 说明这篇笔记用到的编码检查。</li>
+    <li><a href="/notes/ai-note100.html">如何衡量句子相似度？（第 7 版）</a> &mdash; 介绍这里使用的多语言 embedding 模型 BAAI/bge-m3。</li>
+  </ul>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>&copy; 2026 林邦源博士</p>
+    <ul>
+      <li><a href="mailto:pongyuenlam@gmail.com">电邮</a></li>
+      <li><a href="https://github.com/pongyuenlam">GitHub</a></li>
+      <li><a href="https://scholar.google.com/citations?user=zYs5orEAAAAJ&amp;hl=en">Google Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-8226-2252">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/lampongyuen/">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+document.querySelectorAll('pre.code-block:not(.no-copy)').forEach(function (block) {
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn';
+  btn.innerHTML = copyIcon;
+  btn.setAttribute('aria-label', 'Copy code to clipboard');
+  btn.addEventListener('click', function () {
+    var code = block.querySelector('code');
+    var text = code ? code.innerText : block.innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = checkIcon;
+      btn.classList.add('copied');
+      btn.setAttribute('aria-label', 'Copied to clipboard');
+      setTimeout(function () {
+        btn.innerHTML = copyIcon;
+        btn.classList.remove('copied');
+        btn.setAttribute('aria-label', 'Copy code to clipboard');
+      }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
+</body>
+</html>
