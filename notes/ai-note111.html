@@ -158,12 +158,39 @@ my_model = ChatOpenAI(
 def ask_agent(agent, message):
     """Give a worker agent its input and return its final reply."""
     result = agent.invoke({"messages": [{"role": "user", "content": message}]})
-    return result["messages"][-1].content</code></pre>
+    return result["messages"][-1].content
+
+
+# --- the selector prompt for Tool 2. It lives here, NOT inside txt_to_md, so the
+#     SUPERVISOR can pass it into txt_to_md at call time. ---
+SELECTOR_PROMPT = """You are a report writer.
+Read the attached web-sentences.txt file, which holds sentences collected from
+several webpages. Each line is labelled like "source-2-5:" meaning page 2,
+sentence 5. Prepare a structured report with these headings:
+
+# Web Page Report (Summary)
+
+## Overview
+## Key Points
+## Details
+
+You MUST follow ALL of these rules:
+
+1. You must NOT "generate" any new word or sentence at all.
+2. You can only "select" sentences from web-sentences.txt and place them under
+   the headings.
+3. You must keep each sentence exactly as it is, including its source label
+   (e.g. source-1-3).
+4. You do NOT have to keep the order of sentences.
+5. You do NOT have to keep all sentences.
+
+Reply with ONLY the Markdown report."""</code></pre>
   <p>
-    One line is new compared with the previous version: <code>ENHANCED_PATH</code>, the name
-    of the polished file. The rest is unchanged &mdash; a list of URLs, the shared
-    <code>my_model</code>, and the four-line <code>ask_agent</code> helper that every worker
-    uses.
+    Two things are new compared with the previous version. <code>ENHANCED_PATH</code> names
+    the polished file. <code>SELECTOR_PROMPT</code> is the selector instruction that used to be
+    hard-coded inside Tool 2 &mdash; it now lives here, at the top, so the supervisor can hand it
+    to <code>txt_to_md</code> at call time. The rest &mdash; the list of URLs, the shared
+    <code>my_model</code>, and the four-line <code>ask_agent</code> helper &mdash; is unchanged.
   </p>
 
   <h2>Tool 1 &mdash; urls_to_txt, plain Python</h2>
@@ -208,38 +235,16 @@ def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
 
   <h2>Tool 2 &mdash; txt_to_md, the selector</h2>
   <pre class="code-block"><code>@tool
-def txt_to_md(txt_path: str = TXT_PATH, md_path: str = MD_PATH) -&gt; str:
-    """Read web-sentences.txt and prepare a structured Markdown report with the
-    headings Overview, Key Points, Details. Only select sentences — do not
-    generate any new words."""
+def txt_to_md(system_prompt: str, txt_path: str = TXT_PATH, md_path: str = MD_PATH) -&gt; str:
+    """Read web-sentences.txt and prepare a structured Markdown report. The system
+    prompt that governs how sentences are selected is supplied by the supervisor."""
     with open(txt_path, "r", encoding="utf-8") as f:
         sentences = f.read().strip()
 
     reporter = create_agent(
         model=my_model,
         tools=[],
-        system_prompt="""You are a report writer.
-Read the attached web-sentences.txt file, which holds sentences collected from
-several webpages. Each line is labelled like "source-2-5:" meaning page 2,
-sentence 5. Prepare a structured report with these headings:
-
-# Web Page Report (Summary)
-
-## Overview
-## Key Points
-## Details
-
-You MUST follow ALL of these rules:
-
-1. You must NOT "generate" any new word or sentence at all.
-2. You can only "select" sentences from web-sentences.txt and place them under
-   the headings.
-3. You must keep each sentence exactly as it is, including its source label
-   (e.g. source-1-3).
-4. You do NOT have to keep the order of sentences.
-5. You do NOT have to keep all sentences.
-
-Reply with ONLY the Markdown report.""",
+        system_prompt=system_prompt,
     )
     report = ask_agent(reporter, sentences)
 
@@ -251,11 +256,12 @@ Reply with ONLY the Markdown report.""",
     print("\n".join(report.strip().splitlines()[:15]))
     return summary</code></pre>
   <p>
-    This is an agent-within-a-tool. The outer <code>txt_to_md</code> is a Python function
-    decorated with <code>@tool</code>; inside it, <code>create_agent(model=my_model,
-    tools=[])</code> builds a fresh inner agent whose whole job is the system prompt. That
-    prompt lists five numbered rules whose point is <em>select only, never generate</em>. This
-    is the step that keeps the report free of hallucination.
+    This is an agent-within-a-tool, but the prompt is no longer baked into the function.
+    <code>txt_to_md</code> now takes a <code>system_prompt</code> argument and passes it straight
+    to <code>create_agent(model=my_model, tools=[], system_prompt=system_prompt)</code>. The five
+    <em>select-only, never-generate</em> rules now live in <code>SELECTOR_PROMPT</code>, which the
+    supervisor supplies (see the next section). Keeping the prompt out of the tool means you can
+    change how the report is built without editing the tool itself.
   </p>
 
   <h2>Tool 3 &mdash; md_to_docx, the formatter</h2>
@@ -393,12 +399,16 @@ You MUST follow ALL of these rules:
   <pre class="code-block"><code>supervisor = create_agent(
     model=my_model,
     tools=[urls_to_txt, txt_to_md, md_to_docx, enhance_docx],
-    system_prompt="""You are a supervisor managing a team of four tools. Call them in this EXACT order:
+    system_prompt=f"""You are a supervisor managing a team of four tools. Call them in this EXACT order:
   1. urls_to_txt
   2. txt_to_md
   3. md_to_docx
   4. enhance_docx
 Do not skip or reorder. When you pass one tool's output to the next tool, pass ALL of it exactly as it is — do not shorten or change it.
+When you call txt_to_md, you MUST pass the selector prompt below as its `system_prompt` argument, word for word:
+
+{SELECTOR_PROMPT}
+
 At the end, reply with a short confirmation mentioning the file(s) that were produced.""",
 )
 
@@ -421,9 +431,12 @@ print("\n########## SUPERVISOR's final answer ##########")
 print(result["messages"][-1].content)</code></pre>
   <p>
     The supervisor is the same <code>create_agent</code> call as before, now with four tools.
-    The system prompt numbers them and says <em>EXACT order &mdash; do not skip or reorder</em>.
-    That single sentence is what makes the pipeline deterministic even though three of the four
-    tools are model calls.
+    Two things changed in its system prompt. It still numbers the tools and says
+    <em>EXACT order &mdash; do not skip or reorder</em>, which keeps the pipeline deterministic.
+    But it now also carries <code>SELECTOR_PROMPT</code> and tells the model to pass that text as
+    <code>txt_to_md</code>'s <code>system_prompt</code> argument, word for word. That is what
+    &ldquo;the prompt comes from the supervisor&rdquo; means in practice: the supervisor owns the
+    instructions for how the report is selected, and forwards them to the tool on each run.
   </p>
 
   <h2>What comes out</h2>
@@ -502,6 +515,32 @@ def ask_agent(agent, message):
     return result["messages"][-1].content
 
 
+# --- the selector prompt for Tool 2. It lives here, NOT inside txt_to_md, so the
+#     SUPERVISOR can pass it into txt_to_md at call time. ---
+SELECTOR_PROMPT = """You are a report writer.
+Read the attached web-sentences.txt file, which holds sentences collected from
+several webpages. Each line is labelled like "source-2-5:" meaning page 2,
+sentence 5. Prepare a structured report with these headings:
+
+# Web Page Report (Summary)
+
+## Overview
+## Key Points
+## Details
+
+You MUST follow ALL of these rules:
+
+1. You must NOT "generate" any new word or sentence at all.
+2. You can only "select" sentences from web-sentences.txt and place them under
+   the headings.
+3. You must keep each sentence exactly as it is, including its source label
+   (e.g. source-1-3).
+4. You do NOT have to keep the order of sentences.
+5. You do NOT have to keep all sentences.
+
+Reply with ONLY the Markdown report."""
+
+
 # ============================================================
 # Tool 1: urls_to_txt — pure Python, no LLM
 # ============================================================
@@ -542,38 +581,16 @@ def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
 # Tool 2: txt_to_md — an LLM worker agent wrapped as a tool
 # ============================================================
 @tool
-def txt_to_md(txt_path: str = TXT_PATH, md_path: str = MD_PATH) -&gt; str:
-    """Read web-sentences.txt and prepare a structured Markdown report with the
-    headings Overview, Key Points, Details. Only select sentences — do not
-    generate any new words."""
+def txt_to_md(system_prompt: str, txt_path: str = TXT_PATH, md_path: str = MD_PATH) -&gt; str:
+    """Read web-sentences.txt and prepare a structured Markdown report. The system
+    prompt that governs how sentences are selected is supplied by the supervisor."""
     with open(txt_path, "r", encoding="utf-8") as f:
         sentences = f.read().strip()
 
     reporter = create_agent(
         model=my_model,
         tools=[],
-        system_prompt="""You are a report writer.
-Read the attached web-sentences.txt file, which holds sentences collected from
-several webpages. Each line is labelled like "source-2-5:" meaning page 2,
-sentence 5. Prepare a structured report with these headings:
-
-# Web Page Report (Summary)
-
-## Overview
-## Key Points
-## Details
-
-You MUST follow ALL of these rules:
-
-1. You must NOT "generate" any new word or sentence at all.
-2. You can only "select" sentences from web-sentences.txt and place them under
-   the headings.
-3. You must keep each sentence exactly as it is, including its source label
-   (e.g. source-1-3).
-4. You do NOT have to keep the order of sentences.
-5. You do NOT have to keep all sentences.
-
-Reply with ONLY the Markdown report.""",
+        system_prompt=system_prompt,
     )
     report = ask_agent(reporter, sentences)
 
@@ -715,12 +732,16 @@ You MUST follow ALL of these rules:
 supervisor = create_agent(
     model=my_model,
     tools=[urls_to_txt, txt_to_md, md_to_docx, enhance_docx],
-    system_prompt="""You are a supervisor managing a team of four tools. Call them in this EXACT order:
+    system_prompt=f"""You are a supervisor managing a team of four tools. Call them in this EXACT order:
   1. urls_to_txt
   2. txt_to_md
   3. md_to_docx
   4. enhance_docx
 Do not skip or reorder. When you pass one tool's output to the next tool, pass ALL of it exactly as it is — do not shorten or change it.
+When you call txt_to_md, you MUST pass the selector prompt below as its `system_prompt` argument, word for word:
+
+{SELECTOR_PROMPT}
+
 At the end, reply with a short confirmation mentioning the file(s) that were produced.""",
 )
 
