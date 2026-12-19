@@ -142,27 +142,7 @@
     "https://pongyuenlam.github.io/books.html",
     "https://pongyuenlam.github.io/research.html",
 ]
-TXT_PATH = "web-sentences.txt"
-MD_PATH = "web-sentences.md"
-DOCX_PATH = "web-report.docx"
-ENHANCED_PATH = "web-report-polished.docx"
-
-# --- the shared model ---
-my_model = ChatOpenAI(
-    model="deepseek-flash",
-    api_key=os.environ.get("DEEPSEEK_API_KEY"),
-    base_url="https://api.deepseek.com",
-)
-
-
-def ask_agent(agent, message):
-    """Give a worker agent its input and return its final reply."""
-    result = agent.invoke({"messages": [{"role": "user", "content": message}]})
-    return result["messages"][-1].content
-
-
-# --- the selector prompt for Tool 2. It lives here, NOT inside txt_to_md, so the
-#     SUPERVISOR can pass it into txt_to_md at call time. ---
+# --- change this prompt to control how sentences are selected into the report ---
 SELECTOR_PROMPT = """You are a report writer.
 Read the attached web-sentences.txt file, which holds sentences collected from
 several webpages. Each line is labelled like "source-2-5:" meaning page 2,
@@ -184,13 +164,31 @@ You MUST follow ALL of these rules:
 4. You do NOT have to keep the order of sentences.
 5. You do NOT have to keep all sentences.
 
-Reply with ONLY the Markdown report."""</code></pre>
+Reply with ONLY the Markdown report."""
+TXT_PATH = "web-sentences.txt"
+MD_PATH = "web-sentences.md"
+DOCX_PATH = "web-report.docx"
+ENHANCED_PATH = "web-report-polished.docx"
+
+# --- the shared model ---
+my_model = ChatOpenAI(
+    model="deepseek-flash",
+    api_key=os.environ.get("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com",
+)
+
+
+def ask_agent(agent, message):
+    """Give a worker agent its input and return its final reply."""
+    result = agent.invoke({"messages": [{"role": "user", "content": message}]})
+    return result["messages"][-1].content</code></pre>
   <p>
     Two things are new compared with the previous version. <code>ENHANCED_PATH</code> names
     the polished file. <code>SELECTOR_PROMPT</code> is the selector instruction that used to be
-    hard-coded inside Tool 2 &mdash; it now lives here, at the top, so the supervisor can hand it
-    to <code>txt_to_md</code> at call time. The rest &mdash; the list of URLs, the shared
-    <code>my_model</code>, and the four-line <code>ask_agent</code> helper &mdash; is unchanged.
+    hard-coded inside Tool 2 &mdash; it now sits right under the URL list, behind its own comment
+    line, so it is easy to find and change. The supervisor hands it to <code>txt_to_md</code> at
+    call time. The rest &mdash; the shared <code>my_model</code> and the four-line
+    <code>ask_agent</code> helper &mdash; is unchanged.
   </p>
 
   <h2>Tool 1 &mdash; urls_to_txt, plain Python</h2>
@@ -496,27 +494,7 @@ URLS = [
     "https://pongyuenlam.github.io/books.html",
     "https://pongyuenlam.github.io/research.html",
 ]
-TXT_PATH = "web-sentences.txt"
-MD_PATH = "web-sentences.md"
-DOCX_PATH = "web-report.docx"
-ENHANCED_PATH = "web-report-polished.docx"
-
-# --- the shared model ---
-my_model = ChatOpenAI(
-    model="deepseek-flash",
-    api_key=os.environ.get("DEEPSEEK_API_KEY"),
-    base_url="https://api.deepseek.com",
-)
-
-
-def ask_agent(agent, message):
-    """Give a worker agent its input and return its final reply."""
-    result = agent.invoke({"messages": [{"role": "user", "content": message}]})
-    return result["messages"][-1].content
-
-
-# --- the selector prompt for Tool 2. It lives here, NOT inside txt_to_md, so the
-#     SUPERVISOR can pass it into txt_to_md at call time. ---
+# --- change this prompt to control how sentences are selected into the report ---
 SELECTOR_PROMPT = """You are a report writer.
 Read the attached web-sentences.txt file, which holds sentences collected from
 several webpages. Each line is labelled like "source-2-5:" meaning page 2,
@@ -539,6 +517,23 @@ You MUST follow ALL of these rules:
 5. You do NOT have to keep all sentences.
 
 Reply with ONLY the Markdown report."""
+TXT_PATH = "web-sentences.txt"
+MD_PATH = "web-sentences.md"
+DOCX_PATH = "web-report.docx"
+ENHANCED_PATH = "web-report-polished.docx"
+
+# --- the shared model ---
+my_model = ChatOpenAI(
+    model="deepseek-flash",
+    api_key=os.environ.get("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com",
+)
+
+
+def ask_agent(agent, message):
+    """Give a worker agent its input and return its final reply."""
+    result = agent.invoke({"messages": [{"role": "user", "content": message}]})
+    return result["messages"][-1].content
 
 
 # ============================================================
