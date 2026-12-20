@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VWT5M8VSD6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-VWT5M8VSD6');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to summarize several webpages into a docx file? (step 3 - md-to-docx) | Howard Lam, PhD</title>
+<meta name="description" content="Read the Markdown outline from step 2, strip the source labels, join related sentences into paragraphs, and write web-report.docx. Needs a DeepSeek key.">
+<link rel="canonical" href="https://pongyuenlam.github.io/notes/ai-note115.html">
+<link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note115.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://pongyuenlam.github.io/zh-HK/notes/ai-note115.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note115.html">
+<link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note115.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to summarize several webpages into a docx file? (step 3 - md-to-docx)">
+<meta property="og:description" content="Read the Markdown outline from step 2, strip the source labels, join related sentences into paragraphs, and write web-report.docx. Needs a DeepSeek key.">
+<meta property="og:url" content="https://pongyuenlam.github.io/notes/ai-note115.html">
+<meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
+<meta property="og:image:width" content="495">
+<meta property="og:image:height" content="495">
+<meta property="og:image:alt" content="Howard Lam, PhD">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How to summarize several webpages into a docx file? (step 3 - md-to-docx)",
+  "description": "Read the Markdown outline from step 2, strip the source labels, join related sentences into paragraphs, and write web-report.docx. Needs a DeepSeek key.",
+  "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "mainEntityOfPage": "https://pongyuenlam.github.io/notes/ai-note115.html"
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-name" href="../index.html">Howard Lam, PhD</a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../biography.html">Biography</a></li>
+        <li><a href="../research.html">Research</a></li>
+        <li><a href="../cases.html">Cases</a></li>
+        <li><a href="../books.html">Books</a></li>
+        <li><a href="../ai-programs.html">AI Notes</a></li>
+        <li><a href="../applications.html">Applications</a></li>
+        <li><a href="../links/">Links</a></li>
+        <li><a href="../glossary/">Glossary</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>How to summarize several webpages into a docx file? (step 3 - md-to-docx)</h1>
+  <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 20, 2026 &middot; 5 min read</p>
+  <p class="lang-switcher">
+    <span class="current">English</span>
+    <a href="/zh-HK/notes/ai-note115.html">繁體中文</a>
+    <a href="/zh-CN/notes/ai-note115.html">简体中文</a>
+  </p>
+
+  <p>
+    <a href="ai-note114.html">Step 2</a> produced <code>web-outline.md</code>: a Markdown outline
+    whose lines still carry their <code>source-2-5:</code> labels. This last step turns it into a
+    Word document. The labels are removed, related sentences are joined into paragraphs, and
+    <code>web-report.docx</code> is written.
+  </p>
+
+  <p>
+    Three rules still hold: no new words, no new facts, no reordering of meaning. What this step
+    adds is <strong>format</strong> &mdash; a readable document instead of a list of quotations.
+    That is why the label, which made every line traceable, is dropped here: the Word file is
+    meant for a reader, while the Markdown file stays as the audit trail.
+  </p>
+
+  <h2>How to use this note with an AI agent</h2>
+  <p>
+    This note is written to be <strong>read as a reference by an AI agent</strong> such as Trae or
+    WorkBuddy. Attach your <code>web-outline.md</code>, paste the note's URL, and say how the
+    document should be shaped:
+  </p>
+  <pre class="code-block"><code>Read https://pongyuenlam.github.io/notes/ai-note115.html as reference.
+Keep the code structure. Substitute:
+- FORMAT_PROMPT: &lt;how the Word file should be built&gt;
+Then run it on my web-outline.md and give me web-report.docx.</code></pre>
+  <p>
+    Two constants name the input and the output, and one prompt controls how sentences are joined
+    into paragraphs. Those are the only things to change.
+  </p>
+
+  <h2>The idea</h2>
+  <ul>
+    <li><strong>Remove the labels.</strong> <code>source-1-3:</code> is useful in the Markdown file
+      and noise in a Word file, so the model strips it.</li>
+    <li><strong>Join sentences into paragraphs.</strong> Consecutive sentences that belong together
+      become one paragraph; where the topic changes, a new paragraph starts.</li>
+    <li><strong>Keep the headings.</strong> <code>#</code>, <code>##</code> and <code>###</code>
+      are mapped by Python to heading levels 1, 2 and 3 in Word.</li>
+    <li><strong>Write with python-docx.</strong> The cleaned text is read line by line; headings
+      become headings, everything else becomes a paragraph.</li>
+  </ul>
+
+  <h2>The imports and the key</h2>
+  <pre class="code-block"><code>import os
+
+from docx import Document
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain_openai import ChatOpenAI
+
+load_dotenv()</code></pre>
+  <p>
+    <code>load_dotenv()</code> reads the <code>.env</code> file sitting next to the script and puts
+    its contents into the environment, which is how <code>DEEPSEEK_API_KEY</code> reaches
+    <code>my_model</code>. The key is never written into the code.
+  </p>
+
+  <h2>Settings at the top</h2>
+  <pre class="code-block"><code>MD_PATH = "web-outline.md"
+DOCX_PATH = "web-report.docx"
+
+# --- change this prompt to control how the Word file is built ---
+FORMAT_PROMPT = """You are a document formatter.
+You will receive a Markdown outline whose sentences are labelled like
+"source-2-5:". Prepare cleaned text for a Word document. Do ONLY the following:
+
+1. Remove the source labels from ALL sentences.
+2. If two consecutive sentences belong together, join them into ONE paragraph.
+   Keep joining until the next sentence no longer belongs to that paragraph.
+3. Do NOT add any new words or content — you must NOT hallucinate.
+
+Keep the section headings exactly as they are ("# Web Page Report (Summary)",
+"## Overview", "## Key Points", "## Details"). Separate paragraphs with a blank
+line. Do NOT use bullet lists, numbers, or any other Markdown feature besides
+headings and blank-line paragraph separators.
+
+Reply with ONLY the cleaned text."""</code></pre>
+  <p>
+    Rule 1 is what makes the Word file readable; rule 2 is what turns a list into paragraphs;
+    rule 3 is the guarantee. The instruction to use no bullets or numbers exists because
+    <code>write_docx</code> only understands headings and plain paragraphs &mdash; anything else
+    would be written out literally, dashes and all.
+  </p>
+
+  <h2>The writer</h2>
+  <pre class="code-block"><code>def write_docx(structured_text: str, docx_path: str) -&gt; None:
+    """Write headings and paragraphs from the cleaned text into a Word file."""
+    doc = Document()
+    for raw_line in structured_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("# "):
+            doc.add_heading(line[2:].strip(), level=1)
+        elif line.startswith("## "):
+            doc.add_heading(line[3:].strip(), level=2)
+        elif line.startswith("### "):
+            doc.add_heading(line[4:].strip(), level=3)
+        else:
+            doc.add_paragraph(line)
+    doc.save(docx_path)</code></pre>
+  <p>
+    This is the only part that touches Word, and it contains no model call. Heading prefixes are
+    stripped before the text is handed to <code>add_heading</code>, so the document shows
+    &ldquo;Overview&rdquo;, not &ldquo;## Overview&rdquo;.
+  </p>
+
+  <h2>The function</h2>
+  <pre class="code-block"><code>def md_to_docx(md_path: str = MD_PATH, docx_path: str = DOCX_PATH) -&gt; str:
+    """Strip the labels, join sentences into paragraphs, and write the .docx."""
+    with open(md_path, "r", encoding="utf-8") as f:
+        outline = f.read().strip()
+
+    formatter = create_agent(model=my_model, tools=[], system_prompt=FORMAT_PROMPT)
+    result = formatter.invoke({"messages": [{"role": "user", "content": outline}]})
+    cleaned = result["messages"][-1].content
+
+    write_docx(cleaned, docx_path)
+
+    print(f"Saved Word report to {docx_path} (cleaned from {md_path})")
+    print("\n".join(cleaned.strip().splitlines()[:15]))
+    return cleaned</code></pre>
+  <p>
+    The worker again has no tools: its whole input is the Markdown file and its whole output is
+    the cleaned text. Python then does the writing, so the mapping from line to Word element is
+    fixed code rather than a model decision.
+  </p>
+
+  <h2>The whole program</h2>
+  <p>
+    All the pieces together, in one file. Everything above is a part of it.
+  </p>
+  <pre class="code-block"><code>"""Turn the Markdown outline from step 2 into a Word document.
+
+A small worker model strips the source labels and joins related sentences into
+paragraphs; python-docx then writes the file. No new words are allowed.
+
+Needs a DeepSeek API key in a .env file next to this script.
+"""
+
+import os
+
+from docx import Document
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+MD_PATH = "web-outline.md"
+DOCX_PATH = "web-report.docx"
+
+# --- change this prompt to control how the Word file is built ---
+FORMAT_PROMPT = """You are a document formatter.
+You will receive a Markdown outline whose sentences are labelled like
+"source-2-5:". Prepare cleaned text for a Word document. Do ONLY the following:
+
+1. Remove the source labels from ALL sentences.
+2. If two consecutive sentences belong together, join them into ONE paragraph.
+   Keep joining until the next sentence no longer belongs to that paragraph.
+3. Do NOT add any new words or content — you must NOT hallucinate.
+
+Keep the section headings exactly as they are ("# Web Page Report (Summary)",
+"## Overview", "## Key Points", "## Details"). Separate paragraphs with a blank
+line. Do NOT use bullet lists, numbers, or any other Markdown feature besides
+headings and blank-line paragraph separators.
+
+Reply with ONLY the cleaned text."""
+
+# --- the shared model ---
+my_model = ChatOpenAI(
+    model="deepseek-flash",
+    api_key=os.environ.get("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com",
+)
+
+
+def write_docx(structured_text: str, docx_path: str) -&gt; None:
+    """Write headings and paragraphs from the cleaned text into a Word file."""
+    doc = Document()
+    for raw_line in structured_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("# "):
+            doc.add_heading(line[2:].strip(), level=1)
+        elif line.startswith("## "):
+            doc.add_heading(line[3:].strip(), level=2)
+        elif line.startswith("### "):
+            doc.add_heading(line[4:].strip(), level=3)
+        else:
+            doc.add_paragraph(line)
+    doc.save(docx_path)
+
+
+def md_to_docx(md_path: str = MD_PATH, docx_path: str = DOCX_PATH) -&gt; str:
+    """Strip the labels, join sentences into paragraphs, and write the .docx."""
+    with open(md_path, "r", encoding="utf-8") as f:
+        outline = f.read().strip()
+
+    formatter = create_agent(model=my_model, tools=[], system_prompt=FORMAT_PROMPT)
+    result = formatter.invoke({"messages": [{"role": "user", "content": outline}]})
+    cleaned = result["messages"][-1].content
+
+    write_docx(cleaned, docx_path)
+
+    print(f"Saved Word report to {docx_path} (cleaned from {md_path})")
+    print("\n".join(cleaned.strip().splitlines()[:15]))
+    return cleaned
+
+
+if __name__ == "__main__":
+    md_to_docx()</code></pre>
+
+  <h2>Run it on your own computer</h2>
+  <p>
+    <a href="downloads/Folder-AI-Md-To-Docx.zip">Download the zip</a>. It holds
+    <code>md_to_docx.py</code>, <code>pyproject.toml</code>, <code>.env.example</code> and a sample
+    <code>web-outline.md</code>, so you can try it without running steps 1 and 2. This step calls a
+    model, so it needs a DeepSeek key.
+  </p>
+  <ol>
+    <li>Unzip the folder.</li>
+    <li>
+      Create a file named <code>.env</code> (same folder) with one line:
+      <pre class="code-block"><code>DEEPSEEK_API_KEY=your-deepseek-key</code></pre>
+      Get a key from the <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek console</a>. Usage is billed by the provider.
+    </li>
+    <li>In the Terminal, run these three lines one at a time:
+      <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
+      <pre class="code-block"><code>uv sync</code></pre>
+      <pre class="code-block"><code>uv run md_to_docx.py</code></pre>
+    </li>
+    <li>It takes a few seconds &mdash; one model call. Open <code>web-report.docx</code>.</li>
+    <li>To use your own pages, run steps 1 and 2 first, then put their
+      <code>web-outline.md</code> next to this script.</li>
+  </ol>
+
+  <h2>What comes out</h2>
+  <p>
+    The Word file is short and clean: one level-1 heading, three level-2 headings, and paragraphs
+    of joined sentences with no labels. The structure below is what <code>write_docx</code>
+    produces from a cleaned outline &mdash; an actual run of the writer, not a mock-up:
+  </p>
+  <pre class="code-block no-copy"><code>Heading 1  | Web Page Report (Summary)
+Heading 2  | Overview
+Normal     | Research Lam, Pong Yuen (2026), “Natural Language Processing: Foundations and Applications without Hallucination from Generative AI”, Working Paper.
+Heading 2  | Key Points
+Normal     | Wong, Vincent Chi, Su, Lei &amp; Lam, Howard Pong-Yuen (2020), “When Less is More: How Mindset Influences Consumers’ Responses to Products with Reduced Negative Attributes” , Journal of Marketing, 84(5), Sep 2020.
+Heading 2  | Details
+Normal     | Cases Case Awards POP MART International Group Limited: Marketing Uncertainty with Fun Howard Pong-yuen Lam and Ervi Liusman (2026) · BINUS Center for Case Study · 24 September 2026 3rd Place Winner, ASEAN Business Case Writing Competition 2026, organised by BINUS Business School.</code></pre>
+  <p>
+    That listing is paragraph by paragraph, with each paragraph&rsquo;s Word style on the left. In
+    Word itself the headings appear with Word&rsquo;s built-in heading styles, so the navigation
+    pane and the table of contents work without further setup.
+  </p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li><strong>Joining is a model judgement.</strong> Two runs can break paragraphs differently.
+      The words should not change, but the paragraph boundaries can.</li>
+    <li><strong>Wording can drift slightly.</strong> Rule 3 forbids new words, but a model asked to
+      join sentences may still adjust a capital letter or a connector. If exact wording matters,
+      compare the Word file with <code>web-outline.md</code>, or run a sentence-level check.</li>
+    <li><strong>The labels are gone from the Word file.</strong> Keep
+      <code>web-outline.md</code> as the audit trail; the .docx alone no longer shows where a
+      sentence came from.</li>
+    <li><strong>Only headings and paragraphs are understood.</strong> Bullets, numbered lists,
+      tables and bold text in the Markdown would be written out literally &mdash; which is why the
+      prompt asks for none of them.</li>
+    <li><strong>It needs a key and a network.</strong> Step 3 cannot run offline; only the writing
+      part is pure Python.</li>
+  </ul>
+
+  <h2>Further reading</h2>
+  <ul>
+    <li><a href="ai-note114.html">How to summarize several webpages into a docx file? (step 2 - txt-to-md)</a> &mdash; step 2, which produces the Markdown outline this note reads.</li>
+    <li><a href="ai-note113.html">How to summarize several webpages into a docx file (version 1 - html-to-txt)</a> &mdash; step 1, which collects the sentences with their labels.</li>
+    <li><a href="ai-note110.html">How to summarize several webpages without hallucination, by selecting (not generating) sentences?</a> &mdash; all three steps run by one supervisor.</li>
+    <li><a href="ai-note112.html">How to compare two Word files and mark every change in red?</a> &mdash; useful when the report is revised and you need to show what changed.</li>
+    <li><a href="ai-note108.html">How to verify that every sentence in an AI-generated report actually comes from the source document?</a> &mdash; how to check the finished report against its sources.</li>
+  </ul>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>&copy; 2026 Howard Pong Yuen LAM, PhD</p>
+    <ul>
+      <li><a href="mailto:pongyuenlam@gmail.com">Email</a></li>
+      <li><a href="https://github.com/pongyuenlam">GitHub</a></li>
+      <li><a href="https://scholar.google.com/citations?user=zYs5orEAAAAJ&amp;hl=en">Google Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-8226-2252">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/lampongyuen/">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+document.querySelectorAll('pre.code-block:not(.no-copy)').forEach(function (block) {
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn';
+  btn.innerHTML = copyIcon;
+  btn.setAttribute('aria-label', 'Copy code to clipboard');
+  btn.addEventListener('click', function () {
+    var code = block.querySelector('code');
+    var text = code ? code.innerText : block.innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = checkIcon;
+      btn.classList.add('copied');
+      btn.setAttribute('aria-label', 'Copied to clipboard');
+      setTimeout(function () {
+        btn.innerHTML = copyIcon;
+        btn.classList.remove('copied');
+        btn.setAttribute('aria-label', 'Copy code to clipboard');
+      }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
+</body>
+</html>
