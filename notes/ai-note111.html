@@ -11,16 +11,16 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How to make a sentence-by-sentence webpage report read smoothly, by letting AI reword each sentence in place? | Howard Lam, PhD</title>
-<meta name="description" content="Version two of the multi-URL webpage summary: after the Word report is built from selected sentences, a fourth tool lets DeepSeek reword each sentence. Same order and same facts, but now the wording may change.">
+<title>How to draft a document (such as a compliance notice) from several webpages, using one free-form request? | Howard Lam, PhD</title>
+<meta name="description" content="Give one free-form request — a task plus a few URLs — and a four-tool supervisor extracts the URLs, collects the relevant sentences as evidence, drafts the requested document, and polishes the wording.">
 <link rel="canonical" href="https://pongyuenlam.github.io/notes/ai-note111.html">
 <link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note111.html">
 <link rel="alternate" hreflang="zh-Hant" href="https://pongyuenlam.github.io/zh-HK/notes/ai-note111.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note111.html">
 <link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note111.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How to make a sentence-by-sentence webpage report read smoothly, by letting AI reword each sentence in place?">
-<meta property="og:description" content="Version two of the multi-URL webpage summary: after the Word report is built from selected sentences, a fourth tool lets DeepSeek reword each sentence. Same order and same facts, but now the wording may change.">
+<meta property="og:title" content="How to draft a document (such as a compliance notice) from several webpages, using one free-form request?">
+<meta property="og:description" content="Give one free-form request — a task plus a few URLs — and a four-tool supervisor extracts the URLs, collects the relevant sentences as evidence, drafts the requested document, and polishes the wording.">
 <meta property="og:url" content="https://pongyuenlam.github.io/notes/ai-note111.html">
 <meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
 <meta property="og:image:width" content="495">
@@ -31,11 +31,11 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "How to make a sentence-by-sentence webpage report read smoothly, by letting AI reword each sentence in place?",
-  "description": "Version two of the multi-URL webpage summary: after the Word report is built from selected sentences, a fourth tool lets DeepSeek reword each sentence. Same order and same facts, but now the wording may change.",
+  "headline": "How to draft a document (such as a compliance notice) from several webpages, using one free-form request?",
+  "description": "Give one free-form request — a task plus a few URLs — and a four-tool supervisor extracts the URLs, collects the relevant sentences as evidence, drafts the requested document, and polishes the wording.",
   "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
-  "datePublished": "2026-12-19",
-  "dateModified": "2026-12-19",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
   "mainEntityOfPage": "https://pongyuenlam.github.io/notes/ai-note111.html"
 }
 </script>
@@ -61,8 +61,8 @@
 </header>
 
 <main>
-  <h1>How to make a sentence-by-sentence webpage report read smoothly, by letting AI reword each sentence in place?</h1>
-  <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 19, 2026 &middot; 7 min read</p>
+  <h1>How to draft a document (such as a compliance notice) from several webpages, using one free-form request?</h1>
+  <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 20, 2026 &middot; 8 min read</p>
   <p class="lang-switcher">
     <span class="current">English</span>
     <a href="/zh-HK/notes/ai-note111.html">繁體中文</a>
@@ -70,105 +70,91 @@
   </p>
 
   <p>
-    <a href="ai-note110.html">The select-only version</a> built a Word report from
-    several webpages by copying sentences word for word. That is safe: nothing can be
-    invented, because the model is never allowed to write a new word. But the report reads
-    like a pile of quotations. Each sentence is correct, yet the sentences do not lead into
-    one another.
+    <a href="ai-note110.html">The select-only version</a> built a Word summary by copying
+    sentences from several webpages word for word. That is safe, but it only ever produces a
+    summary: it cannot draft a letter, a memo, or a notice that answers a specific request.
+    This note goes one step further. It accepts <strong>one free-form request</strong> &mdash; a
+    task plus a few URLs &mdash; and produces the <strong>drafted document</strong> the request
+    asks for.
   </p>
 
   <p>
-    This note adds a <strong>fourth step</strong>. After <code>web-report.docx</code> already
-    exists, a new tool called <code>enhance_docx</code> reads it, keeps every paragraph in the
-    <em>same order</em>, and asks DeepSeek to reword the sentences so they connect better.
-    This time the model <em>is</em> allowed to change the wording.
+    The example request used throughout this note is:
+  </p>
+  <pre class="code-block no-copy"><code>Read as reference and draft a docx notice reminding pharmacy and retail staff
+how to quote prices lawfully
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_5732.html
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4515.html
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4238.html</code></pre>
+  <p>
+    The three links are Hong Kong Customs press releases about shops that quoted herb prices
+    wrongly. The request names the task (&ldquo;draft a notice reminding pharmacy and retail
+    staff&rdquo;) and supplies the sources. The program has to do the rest.
   </p>
 
   <p>
-    <strong>The trade-off.</strong> In the earlier versions the model could only select, so it
-    could not invent. Here it can reword, which means it can also drift: a name may be
-    attached to the wrong clause, a number may be rounded, a claim may quietly change. The
-    prompt pins down the order and forbids new facts, but for anything important you should
-    read <code>web-report-polished.docx</code> beside <code>web-report.docx</code> and confirm
-    that no claim moved.
+    <strong>The idea.</strong> A supervisor reads the request and pulls out every URL. It then
+    runs four tools in order. The first two stay faithful to the sources: fetch the pages, then
+    <em>select</em> the sentences that matter as evidence. The third tool is new &mdash; here the
+    model is finally allowed to <em>write</em>, but only from that evidence and with a
+    <code>Sources</code> list so every claim can be traced. The fourth tool polishes the wording.
   </p>
 
   <p>
-    <strong>First,</strong> Python fetches every URL, strips the HTML, splits each page into
-    sentences, and saves them to <code>web-sentences.txt</code> with a
-    <code>source-2-5:</code>-style label.
-  </p>
-  <p>
-    <strong>Second,</strong> an AI worker <em>selects</em> sentences into three Markdown
-    sections &mdash; Overview, Key Points, Details &mdash; keeping each one word for word, and
-    saves <code>web-sentences.md</code>.
-  </p>
-  <p>
-    <strong>Third,</strong> a second AI worker strips the labels, joins sentences into
-    paragraphs, and writes <code>web-report.docx</code>.
-  </p>
-  <p>
-    <strong>Finally,</strong> the new fourth step, <code>enhance_docx</code>, rewrites the
-    sentences of <code>web-report.docx</code> for flow &mdash; same order, same facts, new
-    wording &mdash; and saves <code>web-report-polished.docx</code>.
+    <strong>The trade-off.</strong> Once a tool may write, it may also drift. The drafting step
+    is told to use only facts from the evidence file, and the file itself is a verbatim copy of
+    the sources, so a careful reader can check the draft line by line. But this is not a
+    zero-hallucination pipeline any more, and it is not legal advice: read the draft before you
+    send it out.
   </p>
 
   <h2>A supervisor with four tools</h2>
   <ul>
     <li>
-      <strong><code>urls_to_txt</code></strong> &mdash; pure Python. Fetches every URL, removes
-      the navigation, splits the text into sentences, and saves one line per sentence as
-      <code>source-1-3: sentence here</code>.
+      <strong><code>urls_to_txt</code></strong> &mdash; pure Python. Fetches every URL the
+      supervisor extracted, removes the navigation, splits the text into sentences, and saves one
+      line per sentence as <code>source-1-3: sentence here</code>.
     </li>
     <li>
-      <strong><code>txt_to_md</code></strong> &mdash; an LLM worker that <em>selects</em>
-      sentences into three Markdown sections. It must not generate any new word.
+      <strong><code>select_sentences</code></strong> &mdash; an LLM worker that <em>selects</em>
+      the sentences relevant to the request, verbatim, into <code>web-evidence.md</code>. The
+      prompt comes from the supervisor. No new words.
     </li>
     <li>
-      <strong><code>md_to_docx</code></strong> &mdash; an LLM worker plus
-      <code>python-docx</code>. Strips the labels, joins sentences into paragraphs, and writes
-      <code>web-report.docx</code>. Again: no new words.
+      <strong><code>draft_docx</code></strong> &mdash; <em>new in this version</em>. Reads the
+      evidence and the request, and <em>drafts</em> the document the request asks for (a notice,
+      memo or letter). Generation is allowed, but only from the evidence, and the draft ends with
+      a <code>Sources</code> list. Written to <code>draft.docx</code>.
     </li>
     <li>
-      <strong><code>enhance_docx</code></strong> &mdash; <em>new in this version</em>. Reads
-      <code>web-report.docx</code>, keeps the paragraph order, and lets the model <em>reword</em>
-      each sentence so the text flows. Wording may change; facts and order must not.
+      <strong><code>polish_docx</code></strong> &mdash; reads <code>draft.docx</code>, keeps every
+      paragraph in the same order, and rewords the sentences so the text flows.
+      <code>draft-polished.docx</code> is the result.
     </li>
   </ul>
 
-  <h2>The URLs, constants, and the helper function</h2>
-  <pre class="code-block"><code>URLS = [
-    "https://pongyuenlam.github.io/cases.html",
-    "https://pongyuenlam.github.io/books.html",
-    "https://pongyuenlam.github.io/research.html",
-]
-# --- change this prompt to control how sentences are selected into the report ---
-SELECTOR_PROMPT = """You are a report writer.
-Read the attached web-sentences.txt file, which holds sentences collected from
-several webpages. Each line is labelled like "source-2-5:" meaning page 2,
-sentence 5. Prepare a structured report with these headings:
+  <h2>The request, the selector prompt, and the helper</h2>
+  <pre class="code-block"><code>REQUEST = """Read as reference and draft a docx notice reminding pharmacy and retail staff how to quote prices lawfully
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_5732.html
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4515.html
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4238.html"""
 
-# Web Page Report (Summary)
-
-## Overview
-## Key Points
-## Details
+# --- change this prompt to control which sentences are kept as evidence ---
+SELECTOR_PROMPT = """You are an evidence collector.
+You will receive a TASK and a list of sentences collected from several webpages,
+each labelled like "source-2-5:". Select the sentences that are relevant to the TASK.
 
 You MUST follow ALL of these rules:
 
 1. You must NOT "generate" any new word or sentence at all.
-2. You can only "select" sentences from web-sentences.txt and place them under
-   the headings.
-3. You must keep each sentence exactly as it is, including its source label
-   (e.g. source-1-3).
-4. You do NOT have to keep the order of sentences.
-5. You do NOT have to keep all sentences.
+2. Copy each selected sentence verbatim, keeping its source label.
+3. You may group the selected sentences under short headings if that helps.
+4. Reply with ONLY the selected lines (and any headings)."""
 
-Reply with ONLY the Markdown report."""
 TXT_PATH = "web-sentences.txt"
-MD_PATH = "web-sentences.md"
-DOCX_PATH = "web-report.docx"
-ENHANCED_PATH = "web-report-polished.docx"
+EVIDENCE_PATH = "web-evidence.md"
+DRAFT_PATH = "draft.docx"
+POLISHED_PATH = "draft-polished.docx"
 
 # --- the shared model ---
 my_model = ChatOpenAI(
@@ -183,17 +169,17 @@ def ask_agent(agent, message):
     result = agent.invoke({"messages": [{"role": "user", "content": message}]})
     return result["messages"][-1].content</code></pre>
   <p>
-    Two things are new compared with the previous version. <code>ENHANCED_PATH</code> names
-    the polished file. <code>SELECTOR_PROMPT</code> is the selector instruction that used to be
-    hard-coded inside Tool 2 &mdash; it now sits right under the URL list, behind its own comment
-    line, so it is easy to find and change. The supervisor hands it to <code>txt_to_md</code> at
-    call time. The rest &mdash; the shared <code>my_model</code> and the four-line
-    <code>ask_agent</code> helper &mdash; is unchanged.
+    Two things sit at the top so they are easy to change. <code>REQUEST</code> is the one
+    free-form instruction &mdash; edit it to draft a different document, and put the URLs inside
+    it. <code>SELECTOR_PROMPT</code> is the rule set the supervisor hands to
+    <code>select_sentences</code>; it decides which sentences are kept as evidence. The rest
+    &mdash; the output paths, the shared <code>my_model</code>, and the <code>ask_agent</code>
+    helper &mdash; is unchanged from the earlier notes.
   </p>
 
   <h2>Tool 1 &mdash; urls_to_txt, plain Python</h2>
   <pre class="code-block"><code>@tool
-def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
+def urls_to_txt(urls: list[str], output_path: str = TXT_PATH) -&gt; str:
     """Fetch several webpages and save each sentence, labelled with the page
     number and the sentence number (source-1-3: sentence here), to a text file."""
     output = []
@@ -214,7 +200,7 @@ def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
         sentences = re.split(r"(?&lt;=[.!?。！？])\s*", text)
         for index, sentence in enumerate(sentences, start=1):
             sentence = sentence.strip()
-            if len(sentence) &gt; 30:              # drop menu items and fragments
+            if len(sentence) &gt; 20:              # drop menu items and fragments
                 output.append(f"source-{page_number}-{index}: {sentence}")
 
     with open(output_path, "w", encoding="utf-8") as f:
@@ -224,45 +210,45 @@ def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
     print(f"\n########## TOOL: urls_to_txt ##########\n{summary}")
     return summary</code></pre>
   <p>
-    <code>requests.get</code> downloads one page; the encoding check forces UTF-8 so Chinese
-    text is not garbled; <code>soup([...]).decompose()</code> removes the navigation, header
-    and footer; <code>soup.find("main")</code> keeps the body; and the regex splits at any
-    sentence-ending punctuation, with or without a following space. Each sentence is tagged
-    <code>source-{page}-{index}</code> so it can always be traced back to its URL.
+    This is the same fetcher as before, with one difference: <code>urls</code> is now a required
+    argument with no default, because the list is produced by the supervisor, not typed into a
+    constant. <code>requests.get</code> downloads each page; the encoding check forces UTF-8 so
+    Chinese is not garbled; the navigation, header and footer are removed;
+    <code>soup.find("main")</code> keeps the body; and the regex splits at any sentence-ending
+    punctuation. Each sentence is tagged <code>source-{page}-{index}</code>.
   </p>
 
-  <h2>Tool 2 &mdash; txt_to_md, the selector</h2>
+  <h2>Tool 2 &mdash; select_sentences, the evidence collector</h2>
   <pre class="code-block"><code>@tool
-def txt_to_md(system_prompt: str, txt_path: str = TXT_PATH, md_path: str = MD_PATH) -&gt; str:
-    """Read web-sentences.txt and prepare a structured Markdown report. The system
-    prompt that governs how sentences are selected is supplied by the supervisor."""
+def select_sentences(system_prompt: str, task: str,
+                     txt_path: str = TXT_PATH, md_path: str = EVIDENCE_PATH) -&gt; str:
+    """Read web-sentences.txt and select the sentences relevant to the task. The
+    system prompt that governs the selection is supplied by the supervisor."""
     with open(txt_path, "r", encoding="utf-8") as f:
         sentences = f.read().strip()
 
-    reporter = create_agent(
+    selector = create_agent(
         model=my_model,
         tools=[],
         system_prompt=system_prompt,
     )
-    report = ask_agent(reporter, sentences)
+    selected = ask_agent(selector, f"TASK:\n{task}\n\nSENTENCES:\n{sentences}")
 
     with open(md_path, "w", encoding="utf-8") as f:
-        f.write(report.strip() + "\n")
+        f.write(selected.strip() + "\n")
 
-    summary = f"Saved Markdown report to {md_path} (selected from {txt_path})"
-    print(f"\n########## TOOL: txt_to_md ##########\n{summary}\n---- preview ----")
-    print("\n".join(report.strip().splitlines()[:15]))
+    summary = f"Saved evidence to {md_path} (selected from {txt_path})"
+    print(f"\n########## TOOL: select_sentences ##########\n{summary}")
     return summary</code></pre>
   <p>
-    This is an agent-within-a-tool, but the prompt is no longer baked into the function.
-    <code>txt_to_md</code> now takes a <code>system_prompt</code> argument and passes it straight
-    to <code>create_agent(model=my_model, tools=[], system_prompt=system_prompt)</code>. The five
-    <em>select-only, never-generate</em> rules now live in <code>SELECTOR_PROMPT</code>, which the
-    supervisor supplies (see the next section). Keeping the prompt out of the tool means you can
-    change how the report is built without editing the tool itself.
+    The prompt is not baked in: <code>select_sentences</code> takes a <code>system_prompt</code>
+    (supplied by the supervisor) and a <code>task</code> (the user's request). The rules live in
+    <code>SELECTOR_PROMPT</code>, whose point is <em>select only, never generate</em>; the task is
+    placed in the message so the selector knows what is relevant. This is the step that keeps the
+    evidence an exact copy of the sources.
   </p>
 
-  <h2>Tool 3 &mdash; md_to_docx, the formatter</h2>
+  <h2>Tool 3 &mdash; draft_docx, the writer (new)</h2>
   <pre class="code-block"><code>def _write_docx(structured_text, docx_path):
     """Parse LLM output (headings + blank-line-separated paragraphs) and write
     a Word document."""
@@ -283,53 +269,55 @@ def txt_to_md(system_prompt: str, txt_path: str = TXT_PATH, md_path: str = MD_PA
 
 
 @tool
-def md_to_docx(md_path: str = MD_PATH, docx_path: str = DOCX_PATH) -&gt; str:
-    """Read web-sentences.md, strip the source labels, join consecutive
-    sentences into paragraphs, and write web-report.docx. Never add new words."""
-    with open(md_path, "r", encoding="utf-8") as f:
-        report = f.read().strip()
+def draft_docx(instruction: str, evidence_path: str = EVIDENCE_PATH,
+               docx_path: str = DRAFT_PATH) -&gt; str:
+    """Draft the document the instruction asks for (a notice, memo or letter), using
+    only the evidence file as the factual base, and write it to a .docx."""
+    with open(evidence_path, "r", encoding="utf-8") as f:
+        evidence = f.read().strip()
 
-    cleaner = create_agent(
+    writer = create_agent(
         model=my_model,
         tools=[],
-        system_prompt="""You are a document formatter.
-Read the attached web-sentences.md file and prepare cleaned text for a Word
-document. Do ONLY the following:
+        system_prompt="""You are a careful writer.
+You will receive (1) the user's INSTRUCTION and (2) an EVIDENCE file: sentences
+collected from the source webpages, each with a source label.
 
-1. Remove the source labels from ALL sentences
-   (for example, remove "source-1-3: ").
-2. If two consecutive sentences belong together, join them so that they form
-   ONE paragraph. Keep doing so until the next sentence does not belong to
-   the same paragraph anymore.
-3. Do NOT add any new words or content — you must NOT hallucinate.
+Draft the document the instruction asks for (for example a notice, memo or letter).
+You MUST follow ALL of these rules:
 
-Keep the section headings exactly as they are in the source Markdown
-("# Web Page Report (Summary)", "## Overview", "## Key Points", "## Details").
-Separate paragraphs with a blank line. Do NOT use bullet lists, numbers, or
-any other Markdown feature besides headings and blank-line paragraph
-separators.
+1. Use ONLY facts that appear in the EVIDENCE file. Do not invent names, numbers,
+   dates, laws, or quotations that are not there.
+2. You MAY write new sentences. This step is drafting, not selecting.
+3. Be clear, accurate and suitable for the audience named in the instruction.
+4. End with a "Sources" section that lists the source labels you relied on.
+5. Use Markdown headings ("# " for the title, "## " for sections) and separate
+   paragraphs with a blank line. Do not use any other Markdown feature.
 
-Reply with ONLY the cleaned text.""",
+Reply with ONLY the document.""",
     )
-    cleaned = ask_agent(cleaner, report)
+    message = f"INSTRUCTION:\n{instruction}\n\nEVIDENCE:\n{evidence}"
+    drafted = ask_agent(writer, message)
 
-    _write_docx(cleaned, docx_path)
+    _write_docx(drafted, docx_path)
 
-    summary = f"Saved Word report to {docx_path} (cleaned from {md_path})"
-    print(f"\n########## TOOL: md_to_docx ##########\n{summary}\n---- preview ----")
-    print("\n".join(cleaned.strip().splitlines()[:15]))
+    summary = f"Saved drafted document to {docx_path} (grounded in {evidence_path})"
+    print(f"\n########## TOOL: draft_docx ##########\n{summary}\n---- preview ----")
+    print("\n".join(drafted.strip().splitlines()[:15]))
     return summary</code></pre>
   <p>
-    The cleaner worker strips every <code>source-1-3:</code> label and joins consecutive
-    sentences into paragraphs; <code>_write_docx</code> turns Markdown headings into Word
-    headings and writes each paragraph. Still no new words &mdash; this is the last step that
-    guarantees an exact copy of the source sentences.
+    This is where the pipeline changes character. The <code>writer</code> agent receives two
+    things: the user's <code>instruction</code> and the <code>evidence</code> file. Its system
+    prompt allows it to <em>write new sentences</em> &mdash; rule 2 says so explicitly &mdash; but
+    rules 1, 4 and 5 keep it honest: use only facts from the evidence, end with a
+    <code>Sources</code> section, and invent no names, numbers, dates or laws. The result is
+    written with the same <code>_write_docx</code> helper into <code>draft.docx</code>.
   </p>
 
-  <h2>Tool 4 &mdash; enhance_docx, the rewriter (new)</h2>
+  <h2>Tool 4 &mdash; polish_docx, the editor</h2>
   <pre class="code-block"><code>def _read_docx_to_md(docx_path):
-    """Turn a .docx back into Markdown-like text: headings with #, paragraphs
-    with a blank line between them, in the original order."""
+    """Turn a .docx back into Markdown-like text: headings with #, paragraphs with
+    a blank line between them, in the original order."""
     doc = Document(docx_path)
     lines = []
     for paragraph in doc.paragraphs:
@@ -350,74 +338,67 @@ Reply with ONLY the cleaned text.""",
 
 
 @tool
-def enhance_docx(docx_path: str = DOCX_PATH, enhanced_path: str = ENHANCED_PATH) -&gt; str:
-    """Read web-report.docx, keep every paragraph in the same order, and let the
-    model reword sentences so they connect better. Wording may change; order,
-    facts and the number of paragraphs must stay the same."""
+def polish_docx(docx_path: str = DRAFT_PATH, polished_path: str = POLISHED_PATH) -&gt; str:
+    """Read draft.docx, keep every paragraph in the same order, and let the model
+    reword the sentences so they connect better. Wording may change; facts, order
+    and the number of paragraphs must stay the same."""
     report_md = _read_docx_to_md(docx_path)
 
     polisher = create_agent(
         model=my_model,
         tools=[],
         system_prompt="""You are an editor.
-Read the attached report (a shortened, sentence-by-sentence summary of several
-webpages). Rewrite it so that the sentences connect more smoothly.
+Read the attached draft and rewrite it so the sentences connect more smoothly.
 
 You MUST follow ALL of these rules:
 
 1. Keep the same headings, in the same order.
 2. Keep the same number of paragraphs, in the same order.
-3. You MAY change the wording of any sentence — for example add connecting
-   words, reorder clauses within a sentence, or rephrase for flow.
-4. You must NOT add new facts, numbers, names, or claims. Do not drop any
-   claim that is already there.
+3. You MAY change the wording of any sentence for flow.
+4. You must NOT add new facts, numbers, names, or claims, and must not drop any.
 5. Keep the meaning of every sentence the same; only improve how it reads.
 6. Reply with ONLY the rewritten text, using the same Markdown headings and
    blank-line paragraph separators.""",
     )
     polished = ask_agent(polisher, report_md)
 
-    _write_docx(polished, enhanced_path)
+    _write_docx(polished, polished_path)
 
-    summary = f"Saved polished report to {enhanced_path} (wording enhanced from {docx_path})"
-    print(f"\n########## TOOL: enhance_docx ##########\n{summary}\n---- preview ----")
+    summary = f"Saved polished document to {polished_path} (reworded from {docx_path})"
+    print(f"\n########## TOOL: polish_docx ##########\n{summary}\n---- preview ----")
     print("\n".join(polished.strip().splitlines()[:15]))
     return summary</code></pre>
   <p>
-    Two new pieces. <code>_read_docx_to_md</code> walks the finished Word file and turns it back
-    into Markdown-like text (headings with <code>#</code>, a blank line between paragraphs, in
-    the original order) so the model can read it. Then <code>enhance_docx</code> sends that
-    text to a <code>polisher</code> agent whose six rules do something the earlier workers were
-    forbidden to do: <em>you may change the wording of any sentence</em>. In exchange, rules 1,
-    2, 4 and 5 pin down the structure &mdash; same headings, same number of paragraphs, no new
-    facts, same meaning. The reply is written with the same <code>_write_docx</code> helper.
+    <code>_read_docx_to_md</code> turns the draft back into Markdown-like text, and the
+    <code>polisher</code> rewrites it for flow while keeping the headings, the number of
+    paragraphs, and every claim. Output: <code>draft-polished.docx</code>.
   </p>
 
-  <h2>The supervisor ties the four together</h2>
+  <h2>The supervisor extracts the URLs</h2>
   <pre class="code-block"><code>supervisor = create_agent(
     model=my_model,
-    tools=[urls_to_txt, txt_to_md, md_to_docx, enhance_docx],
-    system_prompt=f"""You are a supervisor managing a team of four tools. Call them in this EXACT order:
-  1. urls_to_txt
-  2. txt_to_md
-  3. md_to_docx
-  4. enhance_docx
-Do not skip or reorder. When you pass one tool's output to the next tool, pass ALL of it exactly as it is — do not shorten or change it.
-When you call txt_to_md, you MUST pass the selector prompt below as its `system_prompt` argument, word for word:
+    tools=[urls_to_txt, select_sentences, draft_docx, polish_docx],
+    system_prompt=f"""You are a supervisor managing a team of four tools.
 
+STEP 0: Read the user's request and extract every http(s) URL it contains.
+
+Then call the tools in this EXACT order:
+  1. urls_to_txt      — pass the list of URLs you extracted in STEP 0.
+  2. select_sentences — pass the selector prompt below, word for word, as `system_prompt`,
+                        and pass the user's original request as `task`.
+  3. draft_docx       — pass the user's original request as `instruction`.
+  4. polish_docx      — no arguments needed.
+
+Do not skip or reorder. When you pass one tool's output to the next tool, pass ALL of it exactly as it is — do not shorten or change it.
+
+Selector prompt to pass to select_sentences:
 {SELECTOR_PROMPT}
 
 At the end, reply with a short confirmation mentioning the file(s) that were produced.""",
 )
 
-request = (
-    f"Read these webpages: {', '.join(URLS)}. Save every sentence with its "
-    f"source label to {TXT_PATH}, prepare a structured Markdown report saved as "
-    f"{MD_PATH}, produce a Word document saved as {DOCX_PATH}, then polish the "
-    f"wording and save it as {ENHANCED_PATH}."
-)
-print(f"########## SUPERVISOR gets the request ##########\n{request}")
-result = supervisor.invoke({"messages": [{"role": "user", "content": request}]})
+print(f"########## SUPERVISOR gets the request ##########\n{REQUEST}")
+result = supervisor.invoke({"messages": [{"role": "user", "content": REQUEST}]})
 
 # Show the plan the supervisor made: which tools it called, in order
 print("\n########## SUPERVISOR's plan (tools called, in order) ##########")
@@ -428,53 +409,55 @@ for message in result["messages"]:
 print("\n########## SUPERVISOR's final answer ##########")
 print(result["messages"][-1].content)</code></pre>
   <p>
-    The supervisor is the same <code>create_agent</code> call as before, now with four tools.
-    Two things changed in its system prompt. It still numbers the tools and says
-    <em>EXACT order &mdash; do not skip or reorder</em>, which keeps the pipeline deterministic.
-    But it now also carries <code>SELECTOR_PROMPT</code> and tells the model to pass that text as
-    <code>txt_to_md</code>'s <code>system_prompt</code> argument, word for word. That is what
-    &ldquo;the prompt comes from the supervisor&rdquo; means in practice: the supervisor owns the
-    instructions for how the report is selected, and forwards them to the tool on each run.
+    The new work is <em>STEP 0</em>: before calling anything, the supervisor reads the request and
+    extracts every <code>http(s)</code> URL, then passes that list to <code>urls_to_txt</code>. It
+    also passes <code>SELECTOR_PROMPT</code> word for word to <code>select_sentences</code>, and
+    the user's original request as the <code>instruction</code> to <code>draft_docx</code>. The
+    numbered list keeps the four calls in a fixed order, which is what makes the pipeline
+    predictable even though three of the four tools call the model.
   </p>
 
   <h2>What comes out</h2>
   <pre class="code-block no-copy"><code>########## SUPERVISOR's plan (tools called, in order) ##########
 - urls_to_txt
-- txt_to_md
-- md_to_docx
-- enhance_docx
+- select_sentences
+- draft_docx
+- polish_docx
 
 ########## SUPERVISOR's final answer ##########
 Done. Four files produced:
-web-sentences.txt, web-sentences.md, web-report.docx, web-report-polished.docx.</code></pre>
+web-sentences.txt, web-evidence.md, draft.docx, draft-polished.docx.</code></pre>
   <p>
-    The first tool saved 38 sentences on the three illustration URLs (the same count as the
-    select-only version, because Tools 1&ndash;3 are unchanged). The only new file is
-    <code>web-report-polished.docx</code>, built from <code>web-report.docx</code> with the same
-    paragraphs but smoother wording.
+    On the pharmacy request, the first tool parsed three URLs out of the request and saved 30
+    sentences. The drafted notice is in Traditional Chinese, because both the sources and the
+    audience are Hong Kong Chinese. A short excerpt from <code>draft-polished.docx</code>:
   </p>
+  <pre class="code-block no-copy"><code>一、目的
+本提示提醒藥房及零售從業員：在銷售貨品（尤其是以重量計價的中藥材）時，
+必須以清楚、準確及適時的方式向顧客報價，以免觸犯《商品說明條例》。
+
+四、依法報價實務須知
+1. 在進行任何加工（例如磨粉、切片）或確認交易之前，先清楚說明貨品的「總價」及「計價單位」。
+2. 不得在完成加工後，才披露真實的總價或計價單位。</code></pre>
   <p>
-    The fourth tool works at the paragraph level. <em>For example</em> (illustrative, not from
-    an actual run), it might turn two choppy source sentences &mdash; <em>&ldquo;The case won
-    the competition. It was about marketing under uncertainty.&rdquo;</em> &mdash; into one
-    connected pair &mdash; <em>&ldquo;The case, which won the competition, examined marketing
-    under uncertainty.&rdquo;</em> The order of ideas is preserved; the wording is not.
+    Every fact in that excerpt &mdash; the Ordinance, the timing rule, the unit-price rule
+    &mdash; comes from the three press releases in the evidence file, and the draft ends with a
+    <code>Sources</code> list naming them.
   </p>
 
   <h2>The whole program</h2>
-  <pre class="code-block"><code># MULTIPLE webpages with a SUPERVISOR (manager) and a final POLISH step, built with LangChain.
-# The supervisor runs FOUR tools in a fixed order:
-#   1) urls_to_txt   -&gt; fetches every URL, saves each sentence with a source label
-#                       (source-1-3: sentence here) to web-sentences.txt
-#   2) txt_to_md     -&gt; reads web-sentences.txt, selects sentences into 3 sections
-#                       (overview, key points, details) and saves web-sentences.md
-#   3) md_to_docx    -&gt; reads web-sentences.md, strips the source labels, joins
-#                       sentences into paragraphs, and saves web-report.docx
-#   4) enhance_docx  -&gt; reads web-report.docx, keeps every paragraph in the same
-#                       order, and lets the model reword sentences so they connect
-#                       better, then saves web-report-polished.docx
-# Tools 1-3 only SELECT sentences (zero hallucination). Tool 4 is allowed to change
-# the wording, so this version trades the guarantee for smoother reading.
+  <pre class="code-block"><code># ONE free-form request -&gt; a DRAFTED Word document, built with LangChain.
+# The supervisor reads the request, pulls out every URL, then runs FOUR tools in order:
+#   1) urls_to_txt      -&gt; fetches each URL, saves every sentence with a source label
+#                          (source-2-5: sentence here) to web-sentences.txt
+#   2) select_sentences -&gt; picks the sentences relevant to the request as evidence,
+#                          verbatim, and saves web-evidence.md
+#   3) draft_docx       -&gt; DRAFTS the document the request asks for (a notice, memo,
+#                          letter...) from the evidence, and saves draft.docx
+#   4) polish_docx      -&gt; rewrites the draft's wording so it reads smoothly, and
+#                          saves draft-polished.docx
+# Step 2 only SELECTS (no hallucination). Step 3 is where generation is allowed, but
+# it is grounded in the evidence file, and a Sources list keeps every claim traceable.
 import os
 import re
 
@@ -488,39 +471,28 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# --- change this list to summarise different pages ---
-URLS = [
-    "https://pongyuenlam.github.io/cases.html",
-    "https://pongyuenlam.github.io/books.html",
-    "https://pongyuenlam.github.io/research.html",
-]
-# --- change this prompt to control how sentences are selected into the report ---
-SELECTOR_PROMPT = """You are a report writer.
-Read the attached web-sentences.txt file, which holds sentences collected from
-several webpages. Each line is labelled like "source-2-5:" meaning page 2,
-sentence 5. Prepare a structured report with these headings:
+# --- change this request to draft a different document ---
+REQUEST = """Read as reference and draft a docx notice reminding pharmacy and retail staff how to quote prices lawfully
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_5732.html
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4515.html
+https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4238.html"""
 
-# Web Page Report (Summary)
-
-## Overview
-## Key Points
-## Details
+# --- change this prompt to control which sentences are kept as evidence ---
+SELECTOR_PROMPT = """You are an evidence collector.
+You will receive a TASK and a list of sentences collected from several webpages,
+each labelled like "source-2-5:". Select the sentences that are relevant to the TASK.
 
 You MUST follow ALL of these rules:
 
 1. You must NOT "generate" any new word or sentence at all.
-2. You can only "select" sentences from web-sentences.txt and place them under
-   the headings.
-3. You must keep each sentence exactly as it is, including its source label
-   (e.g. source-1-3).
-4. You do NOT have to keep the order of sentences.
-5. You do NOT have to keep all sentences.
+2. Copy each selected sentence verbatim, keeping its source label.
+3. You may group the selected sentences under short headings if that helps.
+4. Reply with ONLY the selected lines (and any headings)."""
 
-Reply with ONLY the Markdown report."""
 TXT_PATH = "web-sentences.txt"
-MD_PATH = "web-sentences.md"
-DOCX_PATH = "web-report.docx"
-ENHANCED_PATH = "web-report-polished.docx"
+EVIDENCE_PATH = "web-evidence.md"
+DRAFT_PATH = "draft.docx"
+POLISHED_PATH = "draft-polished.docx"
 
 # --- the shared model ---
 my_model = ChatOpenAI(
@@ -540,7 +512,7 @@ def ask_agent(agent, message):
 # Tool 1: urls_to_txt — pure Python, no LLM
 # ============================================================
 @tool
-def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
+def urls_to_txt(urls: list[str], output_path: str = TXT_PATH) -&gt; str:
     """Fetch several webpages and save each sentence, labelled with the page
     number and the sentence number (source-1-3: sentence here), to a text file."""
     output = []
@@ -561,7 +533,7 @@ def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
         sentences = re.split(r"(?&lt;=[.!?。！？])\s*", text)
         for index, sentence in enumerate(sentences, start=1):
             sentence = sentence.strip()
-            if len(sentence) &gt; 30:              # drop menu items and fragments
+            if len(sentence) &gt; 20:              # drop menu items and fragments
                 output.append(f"source-{page_number}-{index}: {sentence}")
 
     with open(output_path, "w", encoding="utf-8") as f:
@@ -573,33 +545,33 @@ def urls_to_txt(urls: list[str] = URLS, output_path: str = TXT_PATH) -&gt; str:
 
 
 # ============================================================
-# Tool 2: txt_to_md — an LLM worker agent wrapped as a tool
+# Tool 2: select_sentences — selector agent; the prompt comes from the supervisor
 # ============================================================
 @tool
-def txt_to_md(system_prompt: str, txt_path: str = TXT_PATH, md_path: str = MD_PATH) -&gt; str:
-    """Read web-sentences.txt and prepare a structured Markdown report. The system
-    prompt that governs how sentences are selected is supplied by the supervisor."""
+def select_sentences(system_prompt: str, task: str,
+                     txt_path: str = TXT_PATH, md_path: str = EVIDENCE_PATH) -&gt; str:
+    """Read web-sentences.txt and select the sentences relevant to the task. The
+    system prompt that governs the selection is supplied by the supervisor."""
     with open(txt_path, "r", encoding="utf-8") as f:
         sentences = f.read().strip()
 
-    reporter = create_agent(
+    selector = create_agent(
         model=my_model,
         tools=[],
         system_prompt=system_prompt,
     )
-    report = ask_agent(reporter, sentences)
+    selected = ask_agent(selector, f"TASK:\n{task}\n\nSENTENCES:\n{sentences}")
 
     with open(md_path, "w", encoding="utf-8") as f:
-        f.write(report.strip() + "\n")
+        f.write(selected.strip() + "\n")
 
-    summary = f"Saved Markdown report to {md_path} (selected from {txt_path})"
-    print(f"\n########## TOOL: txt_to_md ##########\n{summary}\n---- preview ----")
-    print("\n".join(report.strip().splitlines()[:15]))
+    summary = f"Saved evidence to {md_path} (selected from {txt_path})"
+    print(f"\n########## TOOL: select_sentences ##########\n{summary}")
     return summary
 
 
 # ============================================================
-# Tool 3: md_to_docx — LLM worker cleans structure, python-docx writes .docx
+# Tool 3: draft_docx — generation is allowed here, grounded in the evidence
 # ============================================================
 def _write_docx(structured_text, docx_path):
     """Parse LLM output (headings + blank-line-separated paragraphs) and write
@@ -621,51 +593,50 @@ def _write_docx(structured_text, docx_path):
 
 
 @tool
-def md_to_docx(md_path: str = MD_PATH, docx_path: str = DOCX_PATH) -&gt; str:
-    """Read web-sentences.md, strip the source labels, join consecutive
-    sentences into paragraphs, and write web-report.docx. Never add new words."""
-    with open(md_path, "r", encoding="utf-8") as f:
-        report = f.read().strip()
+def draft_docx(instruction: str, evidence_path: str = EVIDENCE_PATH,
+               docx_path: str = DRAFT_PATH) -&gt; str:
+    """Draft the document the instruction asks for (a notice, memo or letter), using
+    only the evidence file as the factual base, and write it to a .docx."""
+    with open(evidence_path, "r", encoding="utf-8") as f:
+        evidence = f.read().strip()
 
-    cleaner = create_agent(
+    writer = create_agent(
         model=my_model,
         tools=[],
-        system_prompt="""You are a document formatter.
-Read the attached web-sentences.md file and prepare cleaned text for a Word
-document. Do ONLY the following:
+        system_prompt="""You are a careful writer.
+You will receive (1) the user's INSTRUCTION and (2) an EVIDENCE file: sentences
+collected from the source webpages, each with a source label.
 
-1. Remove the source labels from ALL sentences
-   (for example, remove "source-1-3: ").
-2. If two consecutive sentences belong together, join them so that they form
-   ONE paragraph. Keep doing so until the next sentence does not belong to
-   the same paragraph anymore.
-3. Do NOT add any new words or content — you must NOT hallucinate.
+Draft the document the instruction asks for (for example a notice, memo or letter).
+You MUST follow ALL of these rules:
 
-Keep the section headings exactly as they are in the source Markdown
-("# Web Page Report (Summary)", "## Overview", "## Key Points", "## Details").
-Separate paragraphs with a blank line. Do NOT use bullet lists, numbers, or
-any other Markdown feature besides headings and blank-line paragraph
-separators.
+1. Use ONLY facts that appear in the EVIDENCE file. Do not invent names, numbers,
+   dates, laws, or quotations that are not there.
+2. You MAY write new sentences. This step is drafting, not selecting.
+3. Be clear, accurate and suitable for the audience named in the instruction.
+4. End with a "Sources" section that lists the source labels you relied on.
+5. Use Markdown headings ("# " for the title, "## " for sections) and separate
+   paragraphs with a blank line. Do not use any other Markdown feature.
 
-Reply with ONLY the cleaned text.""",
+Reply with ONLY the document.""",
     )
-    cleaned = ask_agent(cleaner, report)
+    message = f"INSTRUCTION:\n{instruction}\n\nEVIDENCE:\n{evidence}"
+    drafted = ask_agent(writer, message)
 
-    _write_docx(cleaned, docx_path)
+    _write_docx(drafted, docx_path)
 
-    summary = f"Saved Word report to {docx_path} (cleaned from {md_path})"
-    print(f"\n########## TOOL: md_to_docx ##########\n{summary}\n---- preview ----")
-    print("\n".join(cleaned.strip().splitlines()[:15]))
+    summary = f"Saved drafted document to {docx_path} (grounded in {evidence_path})"
+    print(f"\n########## TOOL: draft_docx ##########\n{summary}\n---- preview ----")
+    print("\n".join(drafted.strip().splitlines()[:15]))
     return summary
 
 
 # ============================================================
-# Tool 4: enhance_docx — NEW. Reads the .docx, keeps paragraph order, and lets
-# the model reword sentences so they connect better.
+# Tool 4: polish_docx — reword the draft for flow, keeping structure and claims
 # ============================================================
 def _read_docx_to_md(docx_path):
-    """Turn a .docx back into Markdown-like text: headings with #, paragraphs
-    with a blank line between them, in the original order."""
+    """Turn a .docx back into Markdown-like text: headings with #, paragraphs with
+    a blank line between them, in the original order."""
     doc = Document(docx_path)
     lines = []
     for paragraph in doc.paragraphs:
@@ -686,68 +657,65 @@ def _read_docx_to_md(docx_path):
 
 
 @tool
-def enhance_docx(docx_path: str = DOCX_PATH, enhanced_path: str = ENHANCED_PATH) -&gt; str:
-    """Read web-report.docx, keep every paragraph in the same order, and let the
-    model reword sentences so they connect better. Wording may change; order,
-    facts and the number of paragraphs must stay the same."""
+def polish_docx(docx_path: str = DRAFT_PATH, polished_path: str = POLISHED_PATH) -&gt; str:
+    """Read draft.docx, keep every paragraph in the same order, and let the model
+    reword the sentences so they connect better. Wording may change; facts, order
+    and the number of paragraphs must stay the same."""
     report_md = _read_docx_to_md(docx_path)
 
     polisher = create_agent(
         model=my_model,
         tools=[],
         system_prompt="""You are an editor.
-Read the attached report (a shortened, sentence-by-sentence summary of several
-webpages). Rewrite it so that the sentences connect more smoothly.
+Read the attached draft and rewrite it so the sentences connect more smoothly.
 
 You MUST follow ALL of these rules:
 
 1. Keep the same headings, in the same order.
 2. Keep the same number of paragraphs, in the same order.
-3. You MAY change the wording of any sentence — for example add connecting
-   words, reorder clauses within a sentence, or rephrase for flow.
-4. You must NOT add new facts, numbers, names, or claims. Do not drop any
-   claim that is already there.
+3. You MAY change the wording of any sentence for flow.
+4. You must NOT add new facts, numbers, names, or claims, and must not drop any.
 5. Keep the meaning of every sentence the same; only improve how it reads.
 6. Reply with ONLY the rewritten text, using the same Markdown headings and
    blank-line paragraph separators.""",
     )
     polished = ask_agent(polisher, report_md)
 
-    _write_docx(polished, enhanced_path)
+    _write_docx(polished, polished_path)
 
-    summary = f"Saved polished report to {enhanced_path} (wording enhanced from {docx_path})"
-    print(f"\n########## TOOL: enhance_docx ##########\n{summary}\n---- preview ----")
+    summary = f"Saved polished document to {polished_path} (reworded from {docx_path})"
+    print(f"\n########## TOOL: polish_docx ##########\n{summary}\n---- preview ----")
     print("\n".join(polished.strip().splitlines()[:15]))
     return summary
 
 
 # ============================================================
-# The supervisor — runs the four tools in the exact order given in its prompt
+# The supervisor — extracts URLs, then runs the four tools in order
 # ============================================================
 supervisor = create_agent(
     model=my_model,
-    tools=[urls_to_txt, txt_to_md, md_to_docx, enhance_docx],
-    system_prompt=f"""You are a supervisor managing a team of four tools. Call them in this EXACT order:
-  1. urls_to_txt
-  2. txt_to_md
-  3. md_to_docx
-  4. enhance_docx
-Do not skip or reorder. When you pass one tool's output to the next tool, pass ALL of it exactly as it is — do not shorten or change it.
-When you call txt_to_md, you MUST pass the selector prompt below as its `system_prompt` argument, word for word:
+    tools=[urls_to_txt, select_sentences, draft_docx, polish_docx],
+    system_prompt=f"""You are a supervisor managing a team of four tools.
 
+STEP 0: Read the user's request and extract every http(s) URL it contains.
+
+Then call the tools in this EXACT order:
+  1. urls_to_txt      — pass the list of URLs you extracted in STEP 0.
+  2. select_sentences — pass the selector prompt below, word for word, as `system_prompt`,
+                        and pass the user's original request as `task`.
+  3. draft_docx       — pass the user's original request as `instruction`.
+  4. polish_docx      — no arguments needed.
+
+Do not skip or reorder. When you pass one tool's output to the next tool, pass ALL of it exactly as it is — do not shorten or change it.
+
+Selector prompt to pass to select_sentences:
 {SELECTOR_PROMPT}
 
 At the end, reply with a short confirmation mentioning the file(s) that were produced.""",
 )
 
-request = (
-    f"Read these webpages: {', '.join(URLS)}. Save every sentence with its "
-    f"source label to {TXT_PATH}, prepare a structured Markdown report saved as "
-    f"{MD_PATH}, produce a Word document saved as {DOCX_PATH}, then polish the "
-    f"wording and save it as {ENHANCED_PATH}."
-)
-print(f"########## SUPERVISOR gets the request ##########\n{request}")
-result = supervisor.invoke({"messages": [{"role": "user", "content": request}]})
+print(f"########## SUPERVISOR gets the request ##########\n{REQUEST}")
+result = supervisor.invoke({"messages": [{"role": "user", "content": REQUEST}]})
 
 # Show the plan the supervisor made: which tools it called, in order
 print("\n########## SUPERVISOR's plan (tools called, in order) ##########")
@@ -760,11 +728,10 @@ print(result["messages"][-1].content)</code></pre>
 
   <h2>Run it on your own computer</h2>
   <p>
-    <a href="downloads/Folder-AI-Web-Supervisor-Polish.zip">Download the zip</a>. It holds
-    <code>web_supervisor_polish.py</code>, <code>pyproject.toml</code>, and
-    <code>.env.example</code>. The illustration URLs are live pages, so no local files are
-    needed. The pipeline now makes one extra model call for the polish step, so it needs a
-    DeepSeek key.
+    <a href="downloads/Folder-AI-Web-Supervisor-Draft.zip">Download the zip</a>. It holds
+    <code>web_supervisor_draft.py</code>, <code>pyproject.toml</code>, and
+    <code>.env.example</code>. The example URLs are live pages, so no local files are needed. The
+    pipeline makes several model calls, so it needs a DeepSeek key.
   </p>
   <ol>
     <li>Unzip the folder.</li>
@@ -776,33 +743,36 @@ print(result["messages"][-1].content)</code></pre>
     <li>In the Terminal, run these three lines one at a time:
       <pre class="code-block"><code>uv python pin 3.12.10</code></pre>
       <pre class="code-block"><code>uv sync</code></pre>
-      <pre class="code-block"><code>uv run web_supervisor_polish.py</code></pre>
+      <pre class="code-block"><code>uv run web_supervisor_draft.py</code></pre>
     </li>
-    <li>Give it a minute &mdash; three worker calls plus the supervisor's planning. You will see
-      one block per tool, the plan, and the final file list.</li>
+    <li>Give it a minute &mdash; several model calls. You will see one block per tool, the plan,
+      and the final file list.</li>
+    <li>To draft a different document, edit <code>REQUEST</code> at the top: change the task,
+      change the URLs, run again.</li>
   </ol>
 
   <h2>Limitations</h2>
   <ul>
-    <li><strong>Hallucination is possible again.</strong> The fourth step is the first place
-      where the model may change words, so it may also change meaning. Always read the
-      polished file; for anything important, compare it line by line with
-      <code>web-report.docx</code>.</li>
-    <li><strong>Paragraph order is enforced by the prompt, not by code.</strong> A misbehaving
-      model could merge or split a paragraph. A quick check is to count the headings and
-      paragraphs in the two files; they should match.</li>
-    <li><strong>Webpages are messier than a PDF.</strong> Pages that are mostly citation lists
-      produce choppy extraction, and choppy input gives the polisher more room to guess.</li>
-    <li><strong>For a hard guarantee, use the select-only version.</strong>
-      <a href="ai-note110.html">The previous version</a> never lets the model write a new word,
-      so it cannot invent. That is the right choice when the file will be relied upon.</li>
+    <li><strong>The drafting step can hallucinate.</strong> Generation is allowed in Tool 3, so a
+      fact, number or name could be wrong. Read the draft against <code>web-evidence.md</code>;
+      the <code>Sources</code> list tells you which page each claim should come from.</li>
+    <li><strong>No URL means no grounding.</strong> If the request contains no links, the evidence
+      file is empty and the writer has nothing to work from. Always put the sources in the
+      request.</li>
+    <li><strong>Grounding is enforced by the prompt, not the code.</strong> The writer is told to
+      use only the evidence, but nothing in Python checks that. The evidence file and the
+      <code>Sources</code> list are what let a human verify it afterwards.</li>
+    <li><strong>Webpages are messy.</strong> Pages that are mostly lists produce choppy sentences;
+      pages of running prose give cleaner evidence and therefore a cleaner draft.</li>
+    <li><strong>Not legal or professional advice.</strong> The output is a drafting aid. Have a
+      qualified person review any notice before it is used.</li>
   </ul>
 
   <h2>Further reading</h2>
   <ul>
-    <li><a href="ai-note110.html">How to summarize several webpages without hallucination, by selecting (not generating) sentences?</a> &mdash; the select-only version this note extends; its first three tools are identical.</li>
+    <li><a href="ai-note110.html">How to summarize several webpages without hallucination, by selecting (not generating) sentences?</a> &mdash; the select-only version whose first two tools are reused here.</li>
     <li><a href="ai-note107.html">How to obtain a summary report from a court judgment PDF file without risk of hallucination?</a> &mdash; the same supervisor idea applied to a single PDF file.</li>
-    <li><a href="ai-note108.html">How to verify that every sentence in an AI-generated report actually comes from the source document?</a> &mdash; a cosine check that can flag sentences the polisher changed too far from the source.</li>
+    <li><a href="ai-note108.html">How to verify that every sentence in an AI-generated report actually comes from the source document?</a> &mdash; a cosine check that can flag sentences the drafter changed too far from the evidence.</li>
   </ul>
 </main>
 
