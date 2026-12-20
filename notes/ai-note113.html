@@ -11,16 +11,16 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How to summarize several webpages into a docx file? (step 1 - html-to-txt) | Howard Lam, PhD</title>
-<meta name="description" content="Fetch several URLs, strip the navigation, split the text into sentences without breaking URLs or e-mail addresses, and write web-sentences.txt with one labelled line per sentence. Pure Python, no model, no API key.">
+<title>How to summarize a webpage into a docx file? (step 1 - html-to-txt) | Howard Lam, PhD</title>
+<meta name="description" content="Fetch one URL, strip the navigation, split the text into sentences without breaking URLs or e-mail addresses, and write web-sentences.txt with one labelled line per sentence. Pure Python, no model, no API key.">
 <link rel="canonical" href="https://pongyuenlam.github.io/notes/ai-note113.html">
 <link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note113.html">
 <link rel="alternate" hreflang="zh-Hant" href="https://pongyuenlam.github.io/zh-HK/notes/ai-note113.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note113.html">
 <link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note113.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How to summarize several webpages into a docx file? (step 1 - html-to-txt)">
-<meta property="og:description" content="Fetch several URLs, strip the navigation, split the text into sentences without breaking URLs or e-mail addresses, and write web-sentences.txt with one labelled line per sentence. Pure Python, no model, no API key.">
+<meta property="og:title" content="How to summarize a webpage into a docx file? (step 1 - html-to-txt)">
+<meta property="og:description" content="Fetch one URL, strip the navigation, split the text into sentences without breaking URLs or e-mail addresses, and write web-sentences.txt with one labelled line per sentence. Pure Python, no model, no API key.">
 <meta property="og:url" content="https://pongyuenlam.github.io/notes/ai-note113.html">
 <meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
 <meta property="og:image:width" content="495">
@@ -31,8 +31,8 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "How to summarize several webpages into a docx file? (step 1 - html-to-txt)",
-  "description": "Fetch several URLs, strip the navigation, split the text into sentences without breaking URLs or e-mail addresses, and write web-sentences.txt with one labelled line per sentence. Pure Python, no model, no API key.",
+  "headline": "How to summarize a webpage into a docx file? (step 1 - html-to-txt)",
+  "description": "Fetch one URL, strip the navigation, split the text into sentences without breaking URLs or e-mail addresses, and write web-sentences.txt with one labelled line per sentence. Pure Python, no model, no API key.",
   "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
   "datePublished": "2026-12-20",
   "dateModified": "2026-12-20",
@@ -61,7 +61,7 @@
 </header>
 
 <main>
-  <h1>How to summarize several webpages into a docx file? (step 1 - html-to-txt)</h1>
+  <h1>How to summarize a webpage into a docx file? (step 1 - html-to-txt)</h1>
   <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 20, 2026 &middot; 6 min read</p>
   <p class="lang-switcher">
     <span class="current">English</span>
@@ -71,36 +71,43 @@
 
   <p>
     This is the first of three notes, one for each step of a small pipeline. This step does the
-    only job that touches the open web: it reads a list of URLs and turns them into a single
-    text file in which every sentence sits on its own line, tagged with the page it came from.
+    only job that touches the open web: it reads <strong>one URL</strong> and turns the page into a
+    single text file in which every sentence sits on its own line, tagged with the page it came
+    from.
   </p>
 
   <p>
     The output, <code>web-sentences.txt</code>, looks like this: <code>source-1-3: sentence
-    here</code>. The first number is the position of the page in your list; the second is the
-    position of the sentence on that page. Those labels are the whole point &mdash; they let every
-    later step, and every human reader, trace a sentence back to the page it came from. There is
-    no model here, so nothing can be invented, and no API key is needed.
+    here</code>. The first number is the source; the second is the position of the sentence on that
+    page. Those labels are the whole point &mdash; they let every later step, and every human
+    reader, trace a sentence back to where it came from. There is no model here, so nothing can be
+    invented, and no API key is needed.
+  </p>
+
+  <p>
+    Why one page and not several? Because a summariser reading several pages at once has to decide
+    which page each sentence belongs to as well as where it goes, and that is where shortcuts
+    creep in. One page per run keeps the input small and the citation simple.
   </p>
 
   <h2>How to use this note with an AI agent</h2>
   <p>
     This note is written to be <strong>read as a reference by an AI agent</strong> such as Trae or
-    WorkBuddy. Paste the note's URL and tell the agent which pages to read. A ready-to-use
+    WorkBuddy. Paste the note's URL and tell the agent which page to read. A ready-to-use
     instruction looks like this:
   </p>
   <pre class="code-block"><code>Read https://pongyuenlam.github.io/notes/ai-note113.html as reference.
 Keep the code structure. Substitute:
-- URLS: &lt;my pages&gt;
+- URL: &lt;my page&gt;
 Then run it and give me web-sentences.txt.</code></pre>
   <p>
     Only one constant names anything outside the script, so the substitution is small and safe:
-    the agent replaces the three example links with yours and runs the file.
+    the agent replaces the example link with yours and runs the file.
   </p>
 
   <h2>The idea</h2>
   <ul>
-    <li><strong>Fetch each page</strong> with <code>requests</code>. If the server does not declare
+    <li><strong>Fetch the page</strong> with <code>requests</code>. If the server does not declare
       a character set, force UTF-8 so Chinese text is not mangled.</li>
     <li><strong>Throw away the furniture</strong> and tidy what is left: remove
       <code>script</code>, <code>style</code>, <code>nav</code>, <code>header</code> and
@@ -113,17 +120,13 @@ Then run it and give me web-sentences.txt.</code></pre>
       <code>!</code> <code>?</code> and their full-width Chinese equivalents.</li>
     <li><strong>Decide what counts as a sentence</strong> with two thresholds, one per script: a
       Latin fragment needs 30 characters, a Chinese one needs only 12.</li>
-    <li><strong>Label every line</strong> as <code>source-page-sentence:</code> and write them all
-      to one file.</li>
+    <li><strong>Label every line</strong> as <code>source-1-sentence:</code> and write them all to
+      one file.</li>
   </ul>
 
   <h2>Settings at the top</h2>
-  <pre class="code-block"><code># --- change this list to read different pages ---
-URLS = [
-    "https://pongyuenlam.github.io/cases.html",
-    "https://pongyuenlam.github.io/books.html",
-    "https://pongyuenlam.github.io/research.html",
-]
+  <pre class="code-block"><code># --- change this line to read a different page ---
+URL = "https://pongyuenlam.github.io/research.html"
 
 OUTPUT_PATH = "web-sentences.txt"
 MIN_LENGTH = 30          # a Latin fragment needs this many characters
@@ -137,7 +140,7 @@ PROTECTED = re.compile(
     r"|[\w-]+(?:\.[\w-]+)+"
 )</code></pre>
   <p>
-    <code>URLS</code> is the only list you normally edit. <code>MIN_LENGTH</code> and
+    <code>URL</code> is the only line you normally edit. <code>MIN_LENGTH</code> and
     <code>MIN_CJK</code> control how much text a fragment needs before it is treated as a
     sentence. The <code>PROTECTED</code> pattern lists everything the splitter must not cut
     through: web links, e-mail addresses, and dotted names such as <code>customs.gov.hk</code>.
@@ -205,30 +208,28 @@ def split_sentences(text: str) -&gt; list[str]:
 
 def main() -&gt; None:
     lines = []
-    for page_number, url in enumerate(URLS, start=1):
-        sentences = page_sentences(url)
-        for index, sentence in enumerate(sentences, start=1):
-            if keep(sentence):
-                lines.append(f"source-{page_number}-{index}: {sentence}")
+    for index, sentence in enumerate(page_sentences(URL), start=1):
+        if keep(sentence):
+            lines.append(f"source-1-{index}: {sentence}")
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-    print(f"Saved {len(lines)} sentences from {len(URLS)} pages to {OUTPUT_PATH}")</code></pre>
+    print(f"Saved {len(lines)} sentences from 1 page to {OUTPUT_PATH}")</code></pre>
   <p>
-    The two loop counters become the label. Because the index runs over every split fragment, a
-    label such as <code>source-3-17</code> means the seventeenth fragment of the third page &mdash;
-    a stable address even after short fragments are dropped.
+    The index becomes the second number in the label. Because it runs over every split fragment, a
+    label such as <code>source-1-17</code> means the seventeenth fragment of the page &mdash; a
+    stable address even after short fragments are dropped.
   </p>
 
   <h2>The whole program</h2>
   <p>
     All the pieces together, in one file. Everything above is a part of it.
   </p>
-  <pre class="code-block"><code>"""Turn several webpages into one sentence list with source labels.
+  <pre class="code-block"><code>"""Turn one webpage into a sentence list with source labels.
 
-For each URL, fetch the page, throw away navigation and other page furniture,
-split the remaining text into sentences, and write one line per sentence as
+Fetch the page, throw away navigation and other page furniture, split the
+remaining text into sentences, and write one line per sentence as
 source-1-3: sentence here. Pure Python: no model and no API key.
 """
 
@@ -237,12 +238,8 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
-# --- change this list to read different pages ---
-URLS = [
-    "https://pongyuenlam.github.io/cases.html",
-    "https://pongyuenlam.github.io/books.html",
-    "https://pongyuenlam.github.io/research.html",
-]
+# --- change this line to read a different page ---
+URL = "https://pongyuenlam.github.io/research.html"
 
 OUTPUT_PATH = "web-sentences.txt"
 MIN_LENGTH = 30          # a Latin fragment needs this many characters
@@ -304,16 +301,14 @@ def page_sentences(url: str) -&gt; list[str]:
 
 def main() -&gt; None:
     lines = []
-    for page_number, url in enumerate(URLS, start=1):
-        sentences = page_sentences(url)
-        for index, sentence in enumerate(sentences, start=1):
-            if keep(sentence):
-                lines.append(f"source-{page_number}-{index}: {sentence}")
+    for index, sentence in enumerate(page_sentences(URL), start=1):
+        if keep(sentence):
+            lines.append(f"source-1-{index}: {sentence}")
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-    print(f"Saved {len(lines)} sentences from {len(URLS)} pages to {OUTPUT_PATH}")
+    print(f"Saved {len(lines)} sentences from 1 page to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
@@ -322,7 +317,7 @@ if __name__ == "__main__":
   <h2>Run it on your own computer</h2>
   <p>
     <a href="downloads/Folder-AI-Urls-To-Txt.zip">Download the zip</a>. It holds
-    <code>urls_to_txt.py</code> and <code>pyproject.toml</code>. The example links are live pages,
+    <code>urls_to_txt.py</code> and <code>pyproject.toml</code>. The example link is a live page,
     so no local files are needed. The program reads only the web and calls no model, so it needs
     no API key &mdash; just an internet connection.
   </p>
@@ -333,30 +328,29 @@ if __name__ == "__main__":
       <pre class="code-block"><code>uv sync</code></pre>
       <pre class="code-block"><code>uv run urls_to_txt.py</code></pre>
     </li>
-    <li>It takes a few seconds. You will see one line: how many sentences were saved from how
-      many pages.</li>
-    <li>Open <code>web-sentences.txt</code>. To read different pages, edit <code>URLS</code> at
+    <li>It takes a second. You will see one line: how many sentences were saved from the
+      page.</li>
+    <li>Open <code>web-sentences.txt</code>. To read a different page, edit <code>URL</code> at
       the top and run again.</li>
   </ol>
 
   <h2>What comes out</h2>
   <p>
-    Running it on the three example pages &mdash; the cases, books and research pages of this
-    site &mdash; prints:
+    Running it on the research page of this site prints:
   </p>
-  <pre class="code-block no-copy"><code>Saved 41 sentences from 3 pages to web-sentences.txt</code></pre>
+  <pre class="code-block no-copy"><code>Saved 12 sentences from 1 page to web-sentences.txt</code></pre>
   <p>
-    That is 26 from the cases page, 3 from the books page and 12 from the research page. Two real
-    lines, the second of which used to be broken into three fragments at the dots:
+    Two of the twelve lines &mdash; the second one used to be broken into three fragments at the
+    dots:
   </p>
-  <pre class="code-block no-copy"><code>source-3-1: Research Lam, Pong Yuen (2026), “Natural Language Processing: Foundations and Applications without Hallucination from Generative AI”, Working Paper.
-source-3-2: Available at SSRN: https://doi.org/10.2139/ssrn.7384558 .</code></pre>
+  <pre class="code-block no-copy"><code>source-1-1: Research Lam, Pong Yuen (2026), “Natural Language Processing: Foundations and Applications without Hallucination from Generative AI”, Working Paper.
+source-1-2: Available at SSRN: https://doi.org/10.2139/ssrn.7384558 .</code></pre>
   <p>
-    The same fix was checked against harder material: three Hong Kong Customs press releases in
-    Chinese. Before it, the line
+    The same fix was checked against harder material: a Hong Kong Customs press release in Chinese.
+    Before it, the line
     <em>市民可致電海關二十四小時熱線182 8080，或透過舉報罪案專用電郵帳戶（crimereport@customs.gov.hk）…</em>
-    came out in pieces, with <code>gov.hk</code> alone forming one fragment. After it, all 30
-    sentences on those three pages survive intact, including the short
+    came out in pieces, with <code>gov.hk</code> alone forming one fragment. After it, all ten
+    sentences on that page survive intact, including the short
     <em>案件仍在調查中，被捕人士現正接受調查。</em> and
     <em>海關提醒商戶須遵守《條例》的規定。</em>.
   </p>
@@ -369,20 +363,22 @@ source-3-2: Available at SSRN: https://doi.org/10.2139/ssrn.7384558 .</code></pr
       worst cases, but abbreviations and initials can still split wrongly: <em>Mr. Lam</em> will
       break after <em>Mr.</em></li>
     <li><strong>Page titles merge into the first sentence.</strong> Text extraction has no idea
-      that the heading and the first paragraph are different things, so they arrive glued
-      together.</li>
-    <li><strong>List pages give choppy output.</strong> A page of case titles has no real
-      sentences; the lines are long strings of names. Prose pages work much better.</li>
+      that the heading and the first paragraph are different things; on the customs page above,
+      the title, the date and the first sentence arrive as one line.</li>
+    <li><strong>Page furniture can survive.</strong> Anything inside <code>main</code> is kept, so
+      things like <em>完 2026年10月27日（星期二）上一頁 新聞公報</em> can appear as a final line.
+      Delete such lines, or refine the tag list.</li>
     <li><strong>The two cutoffs are guesses.</strong> 30 and 12 fit the pages tried here. For very
       short material, lower them; for menu-heavy pages, raise them.</li>
-    <li><strong>One page, one fetch.</strong> There is no crawling, no pagination and no PDF
-      handling; only the exact URLs you list are read.</li>
+    <li><strong>One page, one run.</strong> There is no crawling, and no PDF handling. For several
+      pages, change <code>URL</code> and run again &mdash; or use the supervisor version, which
+      runs all three steps for you.</li>
   </ul>
 
   <h2>Further reading</h2>
   <ul>
     <li><a href="ai-note114.html">How to summarize several webpages into a docx file? (step 2 - txt-to-md)</a> &mdash; step 2, which reads the sentence list this note produces.</li>
-    <li><a href="ai-note110.html">How to summarize several webpages without hallucination, by selecting (not generating) sentences?</a> &mdash; the three-step supervisor whose first step is this program.</li>
+    <li><a href="ai-note110.html">How to summarize several webpages without hallucination, by selecting (not generating) sentences?</a> &mdash; the three-step supervisor that runs this program for you.</li>
     <li><a href="ai-note111.html">How to draft a document from several webpages with one free-form request?</a> &mdash; the same pipeline extended with a drafting step.</li>
     <li><a href="ai-note109.html">How to find the three sentences on a webpage that are closest to a question, without an API key?</a> &mdash; a different use of a sentence list: retrieval instead of a report.</li>
   </ul>
