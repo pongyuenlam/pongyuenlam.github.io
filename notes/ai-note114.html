@@ -111,6 +111,20 @@ Then run it on my web-sentences.txt and give me web-outline.md.</code></pre>
       <code>web-outline.md</code>, ready for step 3.</li>
   </ul>
 
+  <h2>The imports and the key</h2>
+  <pre class="code-block"><code>import os
+
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain_openai import ChatOpenAI
+
+load_dotenv()</code></pre>
+  <p>
+    <code>load_dotenv()</code> reads the <code>.env</code> file sitting next to the script and puts
+    its contents into the environment. That is how <code>DEEPSEEK_API_KEY</code> reaches
+    <code>my_model</code> below, without the key ever being written into the code.
+  </p>
+
   <h2>Settings at the top</h2>
   <pre class="code-block"><code>TXT_PATH = "web-sentences.txt"
 MD_PATH = "web-outline.md"
