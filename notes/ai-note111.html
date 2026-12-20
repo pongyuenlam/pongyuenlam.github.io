@@ -11,7 +11,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How to draft a document (such as a compliance notice) from several webpages, using one free-form request? | Howard Lam, PhD</title>
+<title>How to draft a document from several webpages with one free-form request? | Howard Lam, PhD</title>
 <meta name="description" content="Give one free-form request — a task plus a few URLs — and a four-tool supervisor extracts the URLs, collects the relevant sentences as evidence, drafts the requested document, and polishes the wording.">
 <link rel="canonical" href="https://pongyuenlam.github.io/notes/ai-note111.html">
 <link rel="alternate" hreflang="en" href="https://pongyuenlam.github.io/notes/ai-note111.html">
@@ -19,7 +19,7 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://pongyuenlam.github.io/zh-CN/notes/ai-note111.html">
 <link rel="alternate" hreflang="x-default" href="https://pongyuenlam.github.io/notes/ai-note111.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How to draft a document (such as a compliance notice) from several webpages, using one free-form request?">
+<meta property="og:title" content="How to draft a document from several webpages with one free-form request?">
 <meta property="og:description" content="Give one free-form request — a task plus a few URLs — and a four-tool supervisor extracts the URLs, collects the relevant sentences as evidence, drafts the requested document, and polishes the wording.">
 <meta property="og:url" content="https://pongyuenlam.github.io/notes/ai-note111.html">
 <meta property="og:image" content="https://pongyuenlam.github.io/images/howard-lam-profile.jpg">
@@ -31,7 +31,7 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "How to draft a document (such as a compliance notice) from several webpages, using one free-form request?",
+  "headline": "How to draft a document from several webpages with one free-form request?",
   "description": "Give one free-form request — a task plus a few URLs — and a four-tool supervisor extracts the URLs, collects the relevant sentences as evidence, drafts the requested document, and polishes the wording.",
   "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
   "datePublished": "2026-12-20",
@@ -61,7 +61,7 @@
 </header>
 
 <main>
-  <h1>How to draft a document (such as a compliance notice) from several webpages, using one free-form request?</h1>
+  <h1>How to draft a document from several webpages with one free-form request?</h1>
   <p class="paper-meta">Howard Pong Yuen Lam &middot; AI Notes &middot; December 20, 2026 &middot; 8 min read</p>
   <p class="lang-switcher">
     <span class="current">English</span>
@@ -81,15 +81,35 @@
   <p>
     The example request used throughout this note is:
   </p>
-  <pre class="code-block no-copy"><code>Read as reference and draft a docx notice reminding pharmacy and retail staff
-how to quote prices lawfully
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_5732.html
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4515.html
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4238.html</code></pre>
+  <pre class="code-block no-copy"><code>Read as reference and draft a docx one-page brief introducing this
+professor's teaching cases, books and research
+https://pongyuenlam.github.io/cases.html
+https://pongyuenlam.github.io/books.html
+https://pongyuenlam.github.io/research.html</code></pre>
   <p>
-    The three links are Hong Kong Customs press releases about shops that quoted herb prices
-    wrongly. The request names the task (&ldquo;draft a notice reminding pharmacy and retail
-    staff&rdquo;) and supplies the sources. The program has to do the rest.
+    The three links are pages from this site listing the professor's cases, books and research.
+    The request names the task (&ldquo;draft a one-page brief&rdquo;) and supplies the sources; the
+    program has to do the rest. You can swap in any task and any URLs &mdash; for example a notice
+    reminding pharmacy staff how to quote prices lawfully &mdash; and the same pipeline runs.
+  </p>
+
+  <h2>How to use this note with an AI agent</h2>
+  <p>
+    You do not have to edit the Python by hand. This note is written to be <strong>read as a
+    reference by an AI agent</strong> such as Trae or WorkBuddy. Paste the note's URL to the agent
+    and tell it what to substitute. A ready-to-use instruction looks like this:
+  </p>
+  <pre class="code-block no-copy"><code>Read https://pongyuenlam.github.io/notes/ai-note111.html as reference.
+Keep the code structure. Substitute:
+- REQUEST: &lt;my task&gt; plus &lt;my URLs&gt;
+- SELECTOR_PROMPT: &lt;how the evidence should be chosen&gt;
+Then run it and give me the resulting .docx.</code></pre>
+  <p>
+    The agent keeps the four tools unchanged, drops your task and links into <code>REQUEST</code>,
+    drops your rules into <code>SELECTOR_PROMPT</code>, and runs the pipeline. Because both are
+    single, clearly-commented constants at the top of the file, the substitution is small and
+    safe. That is the whole point of this note: the code is a fixed template, and the two things
+    you actually change are the request and the selector prompt.
   </p>
 
   <p>
@@ -134,10 +154,10 @@ https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4238.h
   </ul>
 
   <h2>The request, the selector prompt, and the helper</h2>
-  <pre class="code-block"><code>REQUEST = """Read as reference and draft a docx notice reminding pharmacy and retail staff how to quote prices lawfully
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_5732.html
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4515.html
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4238.html"""
+  <pre class="code-block"><code>REQUEST = """Read as reference and draft a docx one-page brief introducing this professor's teaching cases, books and research
+https://pongyuenlam.github.io/cases.html
+https://pongyuenlam.github.io/books.html
+https://pongyuenlam.github.io/research.html"""
 
 # --- change this prompt to control which sentences are kept as evidence ---
 SELECTOR_PROMPT = """You are an evidence collector.
@@ -428,21 +448,11 @@ print(result["messages"][-1].content)</code></pre>
 Done. Four files produced:
 web-sentences.txt, web-evidence.md, draft.docx, draft-polished.docx.</code></pre>
   <p>
-    On the pharmacy request, the first tool parsed three URLs out of the request and saved 30
-    sentences. The drafted notice is in Traditional Chinese, because both the sources and the
-    audience are Hong Kong Chinese. A short excerpt from <code>draft-polished.docx</code>:
-  </p>
-  <pre class="code-block no-copy"><code>一、目的
-本提示提醒藥房及零售從業員：在銷售貨品（尤其是以重量計價的中藥材）時，
-必須以清楚、準確及適時的方式向顧客報價，以免觸犯《商品說明條例》。
-
-四、依法報價實務須知
-1. 在進行任何加工（例如磨粉、切片）或確認交易之前，先清楚說明貨品的「總價」及「計價單位」。
-2. 不得在完成加工後，才披露真實的總價或計價單位。</code></pre>
-  <p>
-    Every fact in that excerpt &mdash; the Ordinance, the timing rule, the unit-price rule
-    &mdash; comes from the three press releases in the evidence file, and the draft ends with a
-    <code>Sources</code> list naming them.
+    On the example request, the first tool parsed three URLs out of the request and saved 43
+    sentences into <code>web-sentences.txt</code>. From there the pipeline writes
+    <code>web-evidence.md</code>, <code>draft.docx</code> and <code>draft-polished.docx</code>.
+    Because the drafting step is allowed to write, read <code>draft-polished.docx</code> against
+    <code>web-evidence.md</code> before you send it out.
   </p>
 
   <h2>The whole program</h2>
@@ -472,10 +482,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- change this request to draft a different document ---
-REQUEST = """Read as reference and draft a docx notice reminding pharmacy and retail staff how to quote prices lawfully
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_5732.html
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4515.html
-https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_4238.html"""
+REQUEST = """Read as reference and draft a docx one-page brief introducing this professor's teaching cases, books and research
+https://pongyuenlam.github.io/cases.html
+https://pongyuenlam.github.io/books.html
+https://pongyuenlam.github.io/research.html"""
 
 # --- change this prompt to control which sentences are kept as evidence ---
 SELECTOR_PROMPT = """You are an evidence collector.
