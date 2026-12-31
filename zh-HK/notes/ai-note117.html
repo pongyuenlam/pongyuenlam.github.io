@@ -35,7 +35,7 @@
   "description": "AI 公司、模型、介面與代理多到無法逐一學習，也不需要。先學會所有 AI 程式碼與工作代理共同建立的那個工具。",
   "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
   "datePublished": "2026-12-30",
-  "dateModified": "2026-12-30",
+  "dateModified": "2026-12-31",
   "mainEntityOfPage": "https://pongyuenlam.github.io/zh-HK/notes/ai-note117.html"
 }
 </script>
@@ -151,8 +151,20 @@
     現在，完全沒有程式知識的使用者，只要輸入自己的自然語言（不是 Python 這種電腦語言），就能讓 AI 完成實際工作。
   </p>
   <p>
-    舉例來說，使用者不必寫 Python 程式讀取 Excel 檔、取出 X 和 Y 兩欄的數值、再用 matplotlib 畫散佈圖，
-    只要輸入：「讀取這個 Excel 檔，取出 X 和 Y 的數值，畫一張散佈圖。」
+    舉例來說，讀取 Excel 檔、取出 X 和 Y 兩欄數值、用 pandas 和 matplotlib 畫散佈圖，
+    要寫的 <strong>Python 程式碼</strong>長這樣：
+  </p>
+  <pre class="code-block">
+import matplotlib.pyplot as plt
+import pandas as pd
+customers = pd.read_excel('customer_data.xlsx')
+x = customers['Measure-X']
+y = customers['Measure-Y']
+plt.scatter(x, y)
+plt.show()
+  </pre>
+  <p>
+    但使用者不必寫這些，只要輸入：「讀取這個 Excel 檔，取出 X 和 Y 的數值，畫一張散佈圖。」
   </p>
   <p>
     <strong>工作代理</strong>比<strong>聊天助手</strong>更進一步。它不是一次回答<strong>一個問題</strong>，而是運用<strong>工具</strong>和<strong>記憶</strong>，

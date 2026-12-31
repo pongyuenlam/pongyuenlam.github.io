@@ -35,7 +35,7 @@
   "description": "AI 公司、模型、界面与代理多到无法逐一学习，也没有必要。先学会所有 AI 编程与工作代理共同依赖的那个工具。",
   "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
   "datePublished": "2026-12-30",
-  "dateModified": "2026-12-30",
+  "dateModified": "2026-12-31",
   "mainEntityOfPage": "https://pongyuenlam.github.io/zh-CN/notes/ai-note117.html"
 }
 </script>
@@ -149,8 +149,20 @@
     现在，完全没有编程知识的用户，只要输入自己的自然语言（不是 Python 这种计算机语言），就能让 AI 完成实际工作。
   </p>
   <p>
-    举例来说，用户不必写 Python 程序读取 Excel 文件、取出 X 和 Y 两列的数值、再用 matplotlib 画散点图，
-    只要输入："读取这个 Excel 文件，取出 X 和 Y 的数值，画一张散点图。"
+    举例来说，读取 Excel 文件、取出 X 和 Y 两列数值、用 pandas 和 matplotlib 画散点图，
+    要写的 <strong>Python 代码</strong>长这样：
+  </p>
+  <pre class="code-block">
+import matplotlib.pyplot as plt
+import pandas as pd
+customers = pd.read_excel('customer_data.xlsx')
+x = customers['Measure-X']
+y = customers['Measure-Y']
+plt.scatter(x, y)
+plt.show()
+  </pre>
+  <p>
+    但用户不必写这些，只要输入："读取这个 Excel 文件，取出 X 和 Y 的数值，画一张散点图。"
   </p>
   <p>
     <strong>工作代理</strong>比<strong>聊天助手</strong>更进一步。它不是一次回答<strong>一个问题</strong>，而是运用<strong>工具</strong>和<strong>记忆</strong>，

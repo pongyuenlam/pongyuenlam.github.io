@@ -35,7 +35,7 @@
   "description": "With so many AI companies, models, interfaces and agents, learning each one is impossible and unnecessary. Learn the common tool, VS Code, that every AI coding and work agent builds on instead.",
   "author": {"@type": "Person", "name": "Howard Pong Yuen Lam"},
   "datePublished": "2026-12-30",
-  "dateModified": "2026-12-30",
+  "dateModified": "2026-12-31",
   "mainEntityOfPage": "https://pongyuenlam.github.io/notes/ai-note117.html"
 }
 </script>
@@ -177,10 +177,23 @@
     and let the AI do the actual work.
   </p>
   <p>
-    For example, instead of writing Python code to read an Excel file, extract the values from two
-    columns, X and Y, and create a scatter plot using a package such as matplotlib, any user can
-    simply type: &ldquo;read the Excel file, get the values of X and Y, and create a scatter plot
-    chart.&rdquo;
+    Example <strong>Python codes</strong> to read an Excel file, extract the values
+    from two columns, X and Y, and create a scatter plot using packages such as
+    pandas and matplotlib:
+  </p>
+  <pre class="code-block">
+import matplotlib.pyplot as plt
+import pandas as pd
+customers = pd.read_excel('customer_data.xlsx')
+x = customers['Measure-X']
+y = customers['Measure-Y']
+plt.scatter(x, y)
+plt.show()
+  </pre>
+  <p>
+    Instead of writing all of the above, any user can simply type:
+    &ldquo;read the Excel file, get the values of X and Y, and create a scatter
+    plot chart.&rdquo;
   </p>
   <p>
     A <strong>work agent</strong> goes beyond a <strong>chat assistant</strong>. Instead of answering <strong>one question</strong> at a time,
